@@ -1,0 +1,35 @@
+.tool-strip {
+  position: relative;
+  margin: clamp(48px, 6vw, 80px) -6.82% 0;
+  padding: 14px 0 8px;
+  border-top: 1px solid #73e5d514;
+  border-bottom: 1px solid #73e5d514;
+  background: linear-gradient(180deg, #0b1113b3, #111719b3);
+}
+.tool-strip h3 {
+  margin: 0 0 8px;
+  color: #92aaa5;
+  font: 10px/1.5 ui-monospace, Consolas, monospace;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+.tool-strip .logoloop { --logoloop-pad: 20px !important; }
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid #8ba39d38;
+  border-radius: 999px;
+  background: #151e20;
+  color: #e3eeeb;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tool-strip .tool-chip img { width: 22px; height: 22px; object-fit: contain; }
+.tool-chip .tool-chip__mono { filter: invert(1); }
+@media (min-width: 1455px) {
+  .tool-strip { margin-left: calc((1280px - 100vw) / 2); margin-right: calc((1280px - 100vw) / 2); }
+}

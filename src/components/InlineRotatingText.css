@@ -1,0 +1,19 @@
+.inline-rotate {
+  display: inline-grid;
+  position: relative;
+  max-width: 100%;
+  padding: 1px 8px;
+  border: 1px solid #60d6a780;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #183d32, #10281f);
+  box-shadow: inset 0 1px 0 #c9ffe51a, 0 0 12px #49cb8c0d;
+  color: #edfff5;
+  font-size: inherit;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: baseline;
+}
+.inline-rotate__visual { grid-area: 1 / 1; min-width: 0; overflow: hidden; }
+.inline-rotate .inline-rotate__text { display: inline-flex; flex-wrap: nowrap; justify-content: center; padding: 0; white-space: nowrap; background: transparent !important; color: inherit !important; }
+.inline-rotate__accessible { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.inline-rotate--static { display: inline; box-decoration-break: clone; -webkit-box-decoration-break: clone; }

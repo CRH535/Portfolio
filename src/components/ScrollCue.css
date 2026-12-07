@@ -1,0 +1,51 @@
+.scroll-cue {
+  position: absolute;
+  z-index: 2;
+  right: clamp(24px, 4vw, 64px);
+  bottom: 20px;
+  display: block;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  color: #73e5d5;
+  text-decoration: none;
+  transition: color 0.4s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .scroll-cue:hover { animation: scroll-cue-flash 2s ease-in-out infinite; }
+}
+.scroll-cue::before {
+  content: '';
+  position: absolute;
+  inset: -48px;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0%, transparent 68%);
+  opacity: 0.24;
+}
+.scroll-cue .circular-text__ring,
+.scroll-cue .circular-text__tilt {
+  will-change: transform;
+}
+.scroll-cue .circular-text__letter {
+  text-shadow: 0 0 3px currentColor, 0 0 10px currentColor, 0 0 22px currentColor;
+}
+.scroll-cue .circular-text__line {
+  box-shadow: 0 0 12px currentColor, inset 0 0 10px currentColor;
+}
+.scroll-cue svg {
+  filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 12px currentColor);
+}
+@keyframes scroll-cue-flash {
+  0%, 100% { color: #73e5d5; }
+  50% { color: #ffffff; }
+}
+@media (max-width: 600px), (max-height: 700px) {
+  .scroll-cue { width: 100px; height: 100px; bottom: 12px; right: 32px; }
+  .scroll-cue .circular-text { width: 100px !important; height: 100px !important; font-size: 18px !important; }
+  .scroll-cue svg { width: 22px; height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue, .scroll-cue:hover { animation: none; transition: none; }
+  .scroll-cue * { transition: none !important; }
+}
