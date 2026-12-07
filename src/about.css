@@ -40,6 +40,20 @@
   .about__bento .magic-bento__cell { grid-row: span 1 !important; }
   .about__bento .magic-bento__cell:first-child { width: 100%; max-width: 340px; }
 }
+@media (max-width: 700px) {
+  .about { min-height: auto; padding: 40px 20px 32px; }
+  .about__bento { margin-top: 24px; grid-auto-rows: auto !important; }
+  .about__bento .magic-bento__cell:first-child { max-width: none; }
+  .about__bento .magic-bento__content { padding: 22px 20px; }
+  .about__portrait { min-height: 300px; }
+  .about__identity { left: 18px; right: 18px; bottom: 20px; }
+  .about__name { font-size: 32px; line-height: 1.15; }
+  .about__role { font-size: 16px; line-height: 1.4; }
+  .about__photo-placeholder { font-size: 14px; }
+  .about__story h3 { margin-bottom: 16px; font-size: 26px; }
+  .about__story p { line-height: 1.65; }
+  .about__story p + p { margin-top: 16px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .about__bento .magic-bento__cell { opacity: 1 !important; transform: none !important; transition: none !important; }
 }

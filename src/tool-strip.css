@@ -33,3 +33,9 @@
 @media (min-width: 1455px) {
   .tool-strip { margin-left: calc((1280px - 100vw) / 2); margin-right: calc((1280px - 100vw) / 2); }
 }
+@media (max-width: 700px) {
+  .tool-strip { margin: 28px -20px 0; padding-top: 12px; }
+  .tool-strip h3 { padding-inline: 20px; font-size: 12px; letter-spacing: .12em; }
+  .tool-strip .logoloop { --logoloop-pad: 10px !important; }
+  .tool-chip { font-size: 14px; }
+}

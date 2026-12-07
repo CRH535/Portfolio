@@ -83,6 +83,20 @@
   .project-logo { height: 360px; }
   .project-card__description { padding: 16px 12px 24px; }
 }
+@media (max-width: 700px) {
+  .projects { min-height: auto; padding: 32px 20px 40px; }
+  .projects__list { margin-top: 24px; gap: 24px; }
+  .project-card { gap: 4px; padding-bottom: 36px; }
+  .project-logo { height: clamp(220px, 62vw, 300px); }
+  .project-logo figcaption { font-size: 12px; bottom: 12px; }
+  .project-card__description { padding: 16px 8px 20px; }
+  .project-card h3 { margin-bottom: 16px; font-size: 26px; }
+  .project-card p { line-height: 1.65; }
+  .project-card p + p { margin-top: 16px; }
+  .project-actions { gap: 12px; margin-top: 20px; }
+  .project-action { padding-inline: 16px; font-size: 15px; }
+  .project-status { right: 8px; font-size: 12px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .projects__bento .magic-bento__cell { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
