@@ -15,6 +15,17 @@ O site pode ser hospedado como arquivos estáticos, sem backend. O workflow
 `.github/workflows/pages.yml` instala as dependências com `npm ci`, executa os
 testes, gera `dist/` e publica no GitHub Pages a cada push para `main`.
 
+```powershell
+npm run deploy
+```
+
+Execute o comando na branch `main`. Ele envia os commits locais para o GitHub.
+Se a `main` já estiver sincronizada, dispara o workflow novamente usando a
+credencial do Git ou `GH_TOKEN` / `GITHUB_TOKEN` com escrita em Actions.
+Inclua suas alterações em um commit antes de publicar. O terminal mostra o link
+para acompanhar a execução. Use `npm run deploy -- --dry-run` para conferir o
+que o comando faria sem publicar.
+
 Em Settings → Pages, a origem deve ser **GitHub Actions**. Os caminhos relativos
 do Vite, dos ícones e dos modelos 3D permitem servir o site em `/Portfolio/`.
 Para desfazer uma atualização publicada, reverta o commit e envie para `main`.
