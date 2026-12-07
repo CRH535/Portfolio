@@ -4,10 +4,11 @@ import { useGSAP } from '@gsap/react';
 import { createHeroAnimation } from './heroAnimation';
 import TechText from './components/TechText';
 import ScrollCue from './components/ScrollCue';
+import HeroContactLinks from './components/HeroContactLinks';
 
 gsap.registerPlugin(useGSAP);
 
-// Edite os textos aqui. Os destinos dos pixels são medidos a partir deste HTML.
+// Edite os textos da abertura e da seção aqui.
 export const heroContent = {
   name: 'Chris',
   title: 'PORTFOLIO',
@@ -26,12 +27,13 @@ export function Hero() {
   return (
     <section id="home" ref={root} className="hero" aria-labelledby="hero-title">
       <canvas className="hero__rain" aria-hidden="true" />
-      <canvas className="hero__pixels" aria-hidden="true" />
+      <div className="hero-intro" aria-hidden="true">
+        <div className="hero-intro__word hero-intro__name">
+          {[...heroContent.name].map((letter, i) => <span key={i}>{letter}</span>)}
+        </div>
+        <div className="hero-intro__rod" />
+      </div>
 
-      <p className="hero__name cursor-target" data-pixel-text data-cursor-label={heroContent.name}>{heroContent.name}</p>
-      <nav className="hero__nav" aria-label="Navegação principal">
-        <a className="hero__nav-link cursor-target" href="#home" aria-current="page" data-cursor-label="HOME">HOME</a>
-      </nav>
       <div className="hero__content">
         <h1 id="hero-title" className="hero__title" data-pixel-text data-metallic-text aria-label={heroContent.title}>
           <span className="hero__title-wordmark cursor-target" data-cursor-label={heroContent.title}>
@@ -54,6 +56,7 @@ export function Hero() {
             />
           </span>
         </h1>
+        <div className="hero__meta">
         <p className="hero__tagline cursor-target" data-cursor-label={`${heroContent.taglineLead} ${heroContent.taglineRole}`}>
           <strong className="hero__tagline-word">
             <span className="hero__tagline-label">{heroContent.taglineLead}</span>
@@ -68,6 +71,8 @@ export function Hero() {
               intro="none" sweep={false} draggable={false} clickKick={false} labels={false} specks={8} />
           </em>
         </p>
+        <HeroContactLinks />
+        </div>
       </div>
 
       <ScrollCue />

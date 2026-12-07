@@ -1,6 +1,7 @@
 const GLYPHS = '01<>/{}[]:=+ABCDEF';
 export const RAIN_ROW_HEIGHT = 17;
 export const RAIN_TRAIL_LENGTH = 10;
+const random = (min, max) => min + Math.random() * (max - min);
 
 function nextGlyph(previous = '') {
   const index = GLYPHS.indexOf(previous);
@@ -19,6 +20,22 @@ export function createRainStream(options) {
       glyph: nextGlyph(),
     })),
   };
+}
+
+export function createRainStreams(columns, spacing, height) {
+  const travel = height + (RAIN_TRAIL_LENGTH + 1) * RAIN_ROW_HEIGHT;
+  return Array.from({ length: columns * 2 }, (_, i) => {
+    const speed = random(30, 64);
+    // Feed the second set in from the top throughout the first traversal.
+    const y = i < columns ? -random(17, 160) : -RAIN_ROW_HEIGHT - random(0, travel);
+    return createRainStream({
+      x: (i % columns) * spacing + 8,
+      y,
+      speed,
+      alpha: Math.random() < 0.9 ? random(0.8, 1) : 0,
+      headInterval: random(0.09, 0.18),
+    });
+  });
 }
 
 export function advanceRainStream(stream, delta, height) {

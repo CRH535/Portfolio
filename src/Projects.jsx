@@ -34,7 +34,7 @@ const projects = [{
 export function Projects() {
   return (
     <section id="projects" className="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title" className="cursor-target" data-cursor-label="MEUS PROJETOS"><span data-cursor-bounds>MEUS PROJETOS</span></h2>
+      <h2 id="projects-title" className="section-label cursor-target" data-cursor-label="MEUS PROJETOS"><span data-cursor-bounds>MEUS PROJETOS</span></h2>
       <div className="projects__list">
         {projects.map(project => <ProjectCardFrame key={project.id}>
           <MagicBento className="projects__bento" items={[project]} columns={1}

@@ -1,9 +1,10 @@
 import gsap from 'gsap';
-import { createRainStream, advanceRainStream, RAIN_TRAIL_LENGTH } from './rainStream';
+import { createRainStreams, advanceRainStream, RAIN_TRAIL_LENGTH } from './rainStream';
 
-const random = (min, max) => min + Math.random() * (max - min);
 const RAIN_OPACITY = 1;
 const RAIN_DENSITY_MULTIPLIER = 1.5;
+const RAIN_BLOOM_STRENGTH = 2;
+const RAIN_CONTENT_DIMMING = 0.38;
 
 // Independent Canvas 2D implementation. No React Bits Pro source is used.
 function createRain(canvas, root, reducedMotion) {
@@ -13,6 +14,12 @@ function createRain(canvas, root, reducedMotion) {
   // Keep the original glyphs sharp underneath the additive light.
   const bloom = document.createElement('canvas');
   const bloomCtx = bloom.getContext('2d');
+  const halo = document.createElement('canvas');
+  const haloCtx = halo.getContext('2d');
+  const contentMask = document.createElement('canvas');
+  const maskCtx = contentMask.getContext('2d');
+  let maskCheckedAt = -Infinity;
+  let maskKey = '';
   let width = 0;
   let height = 0;
   let streams = [];
@@ -20,6 +27,68 @@ function createRain(canvas, root, reducedMotion) {
   let last = 0;
   let visible = true;
   let disposed = false;
+  let pixelRatio = 1;
+  const glyphCache = new Map();
+  function glyphSprite(glyph) {
+    if (glyphCache.has(glyph)) return glyphCache.get(glyph);
+    const padding = 68;
+    const image = document.createElement('canvas');
+    const w = 12 + padding * 2, h = 20 + padding * 2;
+    image.width = Math.ceil(w * pixelRatio);
+    image.height = Math.ceil(h * pixelRatio);
+    const paint = image.getContext('2d');
+    paint.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    paint.font = '12px "Courier New", monospace';
+    paint.fillStyle = '#ffffff';
+    paint.shadowColor = '#d4ffe0';
+    paint.shadowBlur = 44;
+    paint.fillText(glyph, padding, padding + 14);
+    const sprite = { image, x: padding, y: padding + 14, w, h };
+    glyphCache.set(glyph, sprite);
+    return sprite;
+  }
+  function paintGlyph(glyph, x, y) {
+    const sprite = glyphSprite(glyph);
+    ctx.drawImage(sprite.image, x - sprite.x, y - sprite.y, sprite.w, sprite.h);
+  }
+
+  function dimBehindContent() {
+    if (!maskCtx) return;
+    const now = performance.now();
+    if (now - maskCheckedAt > 150) {
+      maskCheckedAt = now;
+      const rootRect = root.getBoundingClientRect();
+      const elements = [
+        ...root.querySelectorAll('.hero__title-wordmark, .hero__tagline, .hero__actions a, .scroll-cue'),
+        ...document.querySelectorAll('.site-header__brand, .site-header__link'),
+      ];
+      const regions = elements.map(element => {
+        const rect = element.getBoundingClientRect();
+        return { x: rect.left - rootRect.left, y: rect.top - rootRect.top,
+          w: rect.width, h: rect.height, round: element.classList.contains('scroll-cue') };
+      });
+      const key = regions.map(r => [r.x, r.y, r.w, r.h].map(Math.round).join(',')).join(';');
+      if (key !== maskKey) {
+        maskKey = key;
+        const ratio = contentMask.width / width;
+        maskCtx.setTransform(1, 0, 0, 1, 0, 0);
+        maskCtx.clearRect(0, 0, contentMask.width, contentMask.height);
+        maskCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        maskCtx.filter = `blur(${12 * ratio}px)`;
+        maskCtx.fillStyle = '#000';
+        for (const r of regions) {
+          maskCtx.beginPath();
+          maskCtx.roundRect(r.x - 10, r.y - 8, r.w + 20, r.h + 16, r.round ? Math.min(r.w, r.h) / 2 : 12);
+          maskCtx.fill();
+        }
+      }
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = RAIN_CONTENT_DIMMING;
+    ctx.drawImage(contentMask, 0, 0, width, height);
+    ctx.restore();
+  }
 
   function draw(delta = 0) {
     ctx.clearRect(0, 0, width, height);
@@ -27,6 +96,7 @@ function createRain(canvas, root, reducedMotion) {
     for (const stream of streams) {
       if (stream.alpha === 0) continue;
       advanceRainStream(stream, delta, height);
+      if (stream.y < -68) continue;
       ctx.shadowBlur = 0;
       ctx.fillStyle = '#55ff8a';
       for (let i = 0; i < stream.trail.length; i++) {
@@ -36,16 +106,14 @@ function createRain(canvas, root, reducedMotion) {
       // A single glowing draw per stream keeps the dense background affordable.
       ctx.fillStyle = '#ffffff';
       ctx.globalAlpha = 1;
-      ctx.shadowColor = '#d4ffe0';
-      ctx.shadowBlur = 44;
-      ctx.fillText(stream.headGlyph, stream.x, stream.y);
+      paintGlyph(stream.headGlyph, stream.x, stream.y);
     }
     ctx.shadowBlur = 0;
     ctx.globalAlpha = 1;
     if (bloomCtx) {
       bloomCtx.clearRect(0, 0, bloom.width, bloom.height);
       // Raise light exposure before spreading it, so bloom is visibly luminous.
-      bloomCtx.filter = 'brightness(8) blur(2.5px)';
+      bloomCtx.filter = `brightness(${8 * RAIN_BLOOM_STRENGTH}) blur(2.5px)`;
       bloomCtx.drawImage(canvas, 0, 0, bloom.width, bloom.height);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
@@ -55,16 +123,23 @@ function createRain(canvas, root, reducedMotion) {
       ctx.drawImage(bloom, 0, 0, width, height);
       ctx.drawImage(bloom, 0, 0, width, height);
       // A second, wider halo adds stronger bloom around the sharp glyphs.
-      ctx.filter = 'blur(18px) brightness(3.5)';
-      ctx.globalAlpha = 1;
-      ctx.drawImage(bloom, 0, 0, width, height);
+      if (haloCtx) {
+        haloCtx.clearRect(0, 0, halo.width, halo.height);
+        haloCtx.filter = `blur(${18 * halo.width / width}px) brightness(3.5)`;
+        haloCtx.drawImage(bloom, 0, 0);
+        ctx.drawImage(halo, 0, 0, width, height);
+      }
       ctx.restore();
     }
+    // Attenuate both glyphs and their light, with soft cached edges around content.
+    dimBehindContent();
   }
 
   function resize() {
     ({ width, height } = root.getBoundingClientRect());
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    pixelRatio = dpr;
+    glyphCache.clear();
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -72,25 +147,23 @@ function createRain(canvas, root, reducedMotion) {
     const bloomScale = mobile ? 0.4 : 0.5;
     bloom.width = Math.max(1, Math.round(width * bloomScale));
     bloom.height = Math.max(1, Math.round(height * bloomScale));
+    halo.width = bloom.width;
+    halo.height = bloom.height;
+    contentMask.width = bloom.width;
+    contentMask.height = bloom.height;
+    maskKey = '';
+    maskCheckedAt = -Infinity;
     const baseSpacing = mobile ? 26 : 20;
     const columns = Math.round(Math.ceil(width / baseSpacing) * RAIN_DENSITY_MULTIPLIER);
     const spacing = width / columns;
-    streams = Array.from({ length: columns * 2 }, (_, i) => createRainStream({
-      x: (i % columns) * spacing + 8,
-      y: -random(17, 160),
-      speed: random(30, 64),
-      alpha: Math.random() < 0.9 ? random(0.8, 1) : 0,
-      headInterval: random(0.09, 0.18),
-    }));
+    streams = createRainStreams(columns, spacing, height);
     draw();
   }
 
   function tick(now) {
     frame = 0;
-    if (now - last >= 33) {
-      draw(last ? Math.min((now - last) / 1000, 0.1) : 0);
-      last = now;
-    }
+    draw(last ? Math.min((now - last) / 1000, 0.1) : 0);
+    last = now;
     frame = requestAnimationFrame(tick);
   }
 
@@ -98,7 +171,7 @@ function createRain(canvas, root, reducedMotion) {
     cancelAnimationFrame(frame);
     frame = 0;
     last = 0;
-    const active = !disposed && visible && !document.hidden && !reducedMotion.matches;
+    const active = !disposed && visible && !document.hidden && !reducedMotion.matches && root.dataset.introState === 'complete';
     root.dataset.rainState = active ? 'running' : 'static';
     if (active) frame = requestAnimationFrame(tick);
     else draw();
@@ -124,146 +197,134 @@ function createRain(canvas, root, reducedMotion) {
   };
 }
 
-// Sample the actual HTML's font, size, spacing and position, so the crossfade
-// shares its geometry. No second visible text layout or hard-coded glyph map.
-function textParticles(element, rootRect, width, height, mobile) {
-  const mask = document.createElement('canvas');
-  mask.width = Math.ceil(width);
-  mask.height = Math.ceil(height);
-  const ctx = mask.getContext('2d', { willReadFrequently: true });
-  if (!ctx) throw new Error('Canvas 2D unavailable');
-  const rect = element.getBoundingClientRect();
-  const style = getComputedStyle(element);
-  ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  ctx.letterSpacing = style.letterSpacing;
-  const text = element.textContent.trim();
-  const metrics = ctx.measureText(text);
-  const ascent = metrics.fontBoundingBoxAscent;
-  const descent = metrics.fontBoundingBoxDescent;
-  const baseline = rect.top - rootRect.top + (parseFloat(style.lineHeight) - ascent - descent) / 2 + ascent;
-  ctx.fillStyle = style.color;
-  if (element.hasAttribute('data-metallic-text')) {
-    const gradient = ctx.createLinearGradient(0, rect.top - rootRect.top, 0, rect.bottom - rootRect.top);
-    gradient.addColorStop(0, '#f1f3f6');
-    gradient.addColorStop(0.48, '#c8cdd4');
-    gradient.addColorStop(1, '#626d7d');
-    ctx.fillStyle = gradient;
-  }
-  ctx.textAlign = 'center';
-  ctx.fillText(text, rect.left - rootRect.left + (rect.width - parseFloat(style.paddingRight)) / 2, baseline);
-  const pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
-  const step = element.tagName === 'H1' ? (mobile ? 4 : 5) : (mobile ? 2 : 3);
-  const particles = [];
-  for (let y = Math.max(0, Math.floor(rect.top - rootRect.top)); y < Math.min(height, rect.bottom - rootRect.top); y += step) {
-    for (let x = 0; x < mask.width; x += step) {
-      if (pixels[(y * mask.width + x) * 4 + 3] > 110) {
-        const index = (y * mask.width + x) * 4;
-        particles.push({ x: random(0, width), y: random(0, height), tx: x, ty: y, size: step * 0.7, delay: x / width * 0.15,
-          color: `rgb(${pixels[index]}, ${pixels[index + 1]}, ${pixels[index + 2]})` });
-      }
-    }
-  }
-  return particles;
-}
 
+// Decorative intro; the accessible final HTML keeps its layout throughout.
 export function createHeroAnimation(root) {
-  const canvas = root.querySelector('.hero__pixels');
   const rainCanvas = root.querySelector('.hero__rain');
-  const texts = [...root.querySelectorAll('[data-pixel-text]')];
+  const intro = root.querySelector('.hero-intro');
+  const rod = intro.querySelector('.hero-intro__rod');
+  const name = intro.querySelector('.hero-intro__name');
+  const title = root.querySelector('.hero__title');
+  const titleEffect = title.querySelector('.tech-text');
+  const decoding = { progress: 0 };
+  const updateDecode = () => titleEffect?.dispatchEvent(new CustomEvent('techtext:decode', {
+    detail: { from: name.textContent.trim(), progress: decoding.progress },
+  }));
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let timeline;
-  let render;
-  let rain;
-  let disposed = false;
-  let finished = false;
+  let timeline, rain, rainReveal;
+  let unlockScroll;
+  let disposed = false, finished = false;
+  function lockScroll() {
+    const x = window.scrollX, y = window.scrollY;
+    const body = document.body;
+    const saved = ['position', 'top', 'left', 'right', 'width'].map(key => [key, body.style[key]]);
+    const overflow = document.documentElement.style.overflow;
+    const followingSections = [...document.querySelectorAll('.post-home, #contact')];
+    const previousInert = followingSections.map(element => element.inert);
+    document.documentElement.style.overflow = 'hidden';
+    Object.assign(body.style, { position: 'fixed', top: `${-y}px`, left: '0', right: '0', width: '100%' });
+    followingSections.forEach(element => { element.inert = true; });
+    unlockScroll = () => {
+      saved.forEach(([key, value]) => { body.style[key] = value; });
+      document.documentElement.style.overflow = overflow;
+      followingSections.forEach((element, index) => { element.inert = previousInert[index]; });
+      window.scrollTo(x, y);
+      unlockScroll = null;
+    };
+  }
   function finish() {
-    if (disposed) return;
+    if (disposed || finished) return;
     finished = true;
     timeline?.kill();
-    if (render) gsap.ticker.remove(render);
-    gsap.set(texts, { opacity: 1 });
-    gsap.set(canvas, { opacity: 0 });
-    gsap.set(rainCanvas, { opacity: RAIN_OPACITY });
+    decoding.progress = 1;
+    updateDecode();
+    gsap.set(title, { opacity: 1, clearProps: 'transform,clipPath' });
+    gsap.set(intro, { autoAlpha: 0 });
     root.dataset.introState = 'complete';
+    rain?.sync();
+    unlockScroll?.();
+    if (motion.matches) gsap.set(rainCanvas, { opacity: RAIN_OPACITY });
+    else rainReveal = gsap.to(rainCanvas, { opacity: RAIN_OPACITY, duration: 0.85, ease: 'sine.out' });
   }
-
   function onMotionChange() {
-    if (motion.matches) finish();
+    if (motion.matches) {
+      finish();
+      rainReveal?.kill();
+      gsap.set(rainCanvas, { opacity: RAIN_OPACITY });
+    }
     rain?.sync();
   }
-
-  function onResize() {
-    // Finish instead of replaying with stale targets after a layout change.
-    if (!finished) finish();
-    rain?.resize();
-  }
-
   try {
     rain = createRain(rainCanvas, root, motion);
-    const ctx = canvas.getContext('2d');
-    if (!ctx || motion.matches) {
-      finish();
-    } else {
-      const rect = root.getBoundingClientRect();
-      const { width, height } = rect;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const groups = texts.map(el => textParticles(el, rect, width, height, width < 600));
-      const state = { name: 0, subtitle: 0, textAlpha: 1 };
-      gsap.set(texts, { opacity: 0 });
-      gsap.set(canvas, { opacity: 1 });
-      gsap.set(rainCanvas, { opacity: 0 });
+    if (motion.matches) finish();
+    else {
       root.dataset.introState = 'playing';
-
-      render = () => {
-        ctx.clearRect(0, 0, width, height);
-        groups.forEach((particles, group) => {
-          ctx.fillStyle = group ? '#73e5d5' : '#f1f5f4';
-          ctx.globalAlpha = state.textAlpha;
-          for (const p of particles) {
-            ctx.fillStyle = p.color;
-            const progress = Math.max(0, Math.min(1, ((group ? state.subtitle : state.name) - p.delay) / 0.85));
-            const eased = 1 - (1 - progress) ** 3;
-            ctx.fillRect(p.x + (p.tx - p.x) * eased, p.y + (p.ty - p.y) * eased, p.size, p.size);
-          }
-        });
-        ctx.globalAlpha = 1;
-      };
-      gsap.ticker.add(render);
+      rain?.sync();
+      lockScroll();
+      const rootRect = root.getBoundingClientRect();
+      const nameRect = name.getBoundingClientRect();
+      const titleRect = title.getBoundingClientRect();
+      const letters = [...name.children];
+      const letterRects = letters.map(letter => letter.getBoundingClientRect());
+      const centerX = rootRect.width / 2;
+      const centerY = rootRect.height / 2;
+      gsap.set(title, { opacity: 0 });
+      gsap.set(rainCanvas, { opacity: 0 });
+      gsap.set(intro, { autoAlpha: 1 });
+      gsap.set(letters, { opacity: 0, y: 35, rotationY: -75, rotation: -12 });
+      // Animate the actual final heading, including its TechText canvas.
+      // No duplicate wordmark or crossfade is needed at the handoff.
+      const introScale = Math.min(112, Math.max(38, rootRect.width * 0.08)) / parseFloat(getComputedStyle(title).fontSize);
+      gsap.set(title, {
+        x: rootRect.left + centerX - (titleRect.left + titleRect.width / 2),
+        y: rootRect.top + centerY - (titleRect.top + titleRect.height / 2),
+        scale: introScale,
+        clipPath: 'inset(0 100% 0 0)',
+        transformOrigin: '50% 50%',
+      });
+      gsap.set(rod, { x: 0, y: -centerY - 100, rotation: -12, opacity: 1 });
       timeline = gsap.timeline({ onComplete: finish });
-      timeline.to(state, { name: 1, duration: 1.05, ease: 'none' }, 0.15)
-        .to(state, { subtitle: 1, duration: 0.95, ease: 'none' }, 0.8)
-        .to(texts, { opacity: 1, duration: 0.4, ease: 'sine.inOut' }, 1.95)
-        .to(state, { textAlpha: 0, duration: 0.4 }, 1.95)
-        .to(rainCanvas, { opacity: RAIN_OPACITY, duration: 0.75 }, 2.05);
+      timeline.to(rod, { y: 0, rotation: 0, duration: 0.65, ease: 'power2.in' })
+        .to(rod, { y: -22, rotation: 75, duration: 0.22, ease: 'power2.out' })
+        .to(rod, { x: nameRect.left - rootRect.left - centerX - 20, y: 0, rotation: -25, duration: 0.28, ease: 'power2.inOut' });
+      letters.forEach((letter, i) => {
+        const r = letterRects[i];
+        const at = 1.12 + i * 0.14;
+        timeline.to(letter, { opacity: 1, y: 0, rotationY: 0, rotation: 0, duration: 0.38, ease: 'back.out(1.4)' }, at)
+          .to(rod, { x: r.right - rootRect.left - centerX + 16, rotation: i % 2 ? -45 : 55, duration: 0.2, ease: 'power1.inOut' }, at);
+      });
+      timeline.to(rod, { opacity: 0, scaleY: 0.2, duration: 0.2 }, 1.85)
+        .call(updateDecode, [], 2.15)
+        .set(letters, { opacity: 0 }, 2.15)
+        .set(title, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }, 2.15)
+        .to(decoding, { progress: 1, duration: 0.85, ease: 'none', onUpdate: updateDecode }, 2.15)
+        .to(title, {
+          x: 0, y: 0, scale: 1,
+          duration: 0.85, ease: 'power3.inOut',
+        }, 3.08);
     }
   } catch (error) {
-    console.warn('Intro indisponível; conteúdo HTML preservado.', error);
+    console.warn('Intro unavailable; HTML content preserved.', error);
     finish();
   }
-
   motion.addEventListener('change', onMotionChange);
+  let previous = root.getBoundingClientRect();
   const resizeObserver = new ResizeObserver(() => {
-    // ResizeObserver also delivers an initial observation: ignore it.
     const rect = root.getBoundingClientRect();
     if (Math.abs(rect.width - previous.width) > 1 || Math.abs(rect.height - previous.height) > 1) {
       previous = rect;
-      onResize();
+      if (!finished) finish();
+      rain?.resize();
     }
   });
-  let previous = root.getBoundingClientRect();
   resizeObserver.observe(root);
-  return {
-    finish,
-    dispose() {
-      disposed = true;
-      timeline?.kill();
-      if (render) gsap.ticker.remove(render);
-      rain?.dispose();
-      resizeObserver.disconnect();
-      motion.removeEventListener('change', onMotionChange);
-    },
-  };
+  return { finish, dispose() {
+    disposed = true;
+    timeline?.kill();
+    rainReveal?.kill();
+    unlockScroll?.();
+    rain?.dispose();
+    resizeObserver.disconnect();
+    motion.removeEventListener('change', onMotionChange);
+  } };
 }

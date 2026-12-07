@@ -52,7 +52,7 @@ export function About() {
   return (
     <section id="about" className="about" aria-labelledby="about-title">
       <header className="about__header">
-        <h2 id="about-title" className="cursor-target" data-cursor-label="ABOUT ME"><span data-cursor-bounds>ABOUT ME</span></h2>
+        <h2 id="about-title" className="section-label cursor-target" data-cursor-label="ABOUT ME"><span data-cursor-bounds>ABOUT ME</span></h2>
       </header>
       <MagicBento className="about__bento" items={aboutCards} columns={2}
         rowHeight={205} gap={12} radius={20} glowColor="#73e5d5"

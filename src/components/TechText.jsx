@@ -705,6 +705,14 @@ const TechText = ({
       wakeRef.current();
     };
 
+    // The hero drives decoding on this same canvas, preserving the final wordmark.
+    let decode = null;
+    const onDecode = event => {
+      decode = event.detail.progress < 1 ? event.detail : null;
+      wakeRef.current();
+    };
+    container.addEventListener('techtext:decode', onDecode);
+
     const tick = now => {
       raf = 0;
       if (ctx.isContextLost?.()) return;
@@ -853,6 +861,34 @@ const TechText = ({
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (decode && !reducedMotion) {
+        const progress = clamp01(decode.progress);
+        const source = decode.from || '';
+        const count = Math.round(source.length + (s.text.length - source.length) * smoothstep(0, 0.6, progress));
+        const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/{}';
+        const step = Math.floor(progress * 24);
+        let text = '';
+        for (let i = 0; i < count; i++) {
+          const settled = progress > 0.35 + (i + 1) / s.text.length * 0.6;
+          text += settled ? s.text[i] || '' : progress < 0.08 && source[i] ? source[i] : alphabet[Math.floor(noise(i, step) * alphabet.length)];
+        }
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        setFont(ctx, s, view.size);
+        ctx.fillStyle = ink;
+        if (s.gradientColors?.length) {
+          const gradient = ctx.createLinearGradient(0, view.gradientTop, 0, view.gradientBottom);
+          s.gradientColors.forEach((color, i) => gradient.addColorStop(i === 1 ? 0.48 : i / (s.gradientColors.length - 1), color));
+          ctx.fillStyle = gradient;
+        }
+        ctx.fillText(text, (width - ctx.measureText(text).width) / 2, view.baseline);
+        ctx.restore();
+        container.dataset.decodeText = text;
+        container.dataset.ready = 'true';
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      delete container.dataset.decodeText;
       for (const glyph of glyphs) {
         const moved = Math.hypot(glyph.offset.x, glyph.offset.y);
         if (moved > 1) {
@@ -1034,6 +1070,7 @@ const TechText = ({
       delete container.dataset.ready;
       container.style.cursor = '';
       container.removeEventListener('pointermove', onMove);
+      container.removeEventListener('techtext:decode', onDecode);
       container.removeEventListener('pointerenter', onMove);
       container.removeEventListener('pointerdown', onDown);
       container.removeEventListener('pointerup', onUp);

@@ -6,12 +6,6 @@
   background: transparent;
   color: #f1f5f4;
 }
-.about h2 {
-  margin: 0;
-  font-size: clamp(36px, 6vw, 80px);
-  line-height: 1;
-  letter-spacing: -0.055em;
-}
 .about__bento {
   margin-top: clamp(40px, 6vw, 80px);
   grid-template-columns: minmax(0, 340px) minmax(0, 1fr) !important;

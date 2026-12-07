@@ -8,11 +8,11 @@ import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, useFBX, useGLTF } from '@react-three/drei';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import * as THREE from 'three';
+import { initialModelRotation, rotateModel } from '../modelRotation';
 
 const FOV = 30;
 const INTRO_SECONDS = 1.3;
 const DRAG_SPEED = 0.0065;
-const PITCH_LIMIT = (65 * Math.PI) / 180;
 
 const toRadians = degrees => (degrees * Math.PI) / 180;
 
@@ -105,7 +105,7 @@ const Stage = ({ object, settingsRef, visibleRef, onReady }) => {
     const s = settingsRef.current;
     motionRef.current = {
       yaw: toRadians(s.startAngle),
-      pitch: toRadians(s.tilt),
+      orientation: initialModelRotation(toRadians(s.tilt), toRadians(s.startAngle)),
       yawVelocity: 0,
       pitchVelocity: 0,
       zoom: 1,
@@ -148,6 +148,7 @@ const Stage = ({ object, settingsRef, visibleRef, onReady }) => {
         motion.dragging = false;
       } else if (pointers.size === 1 && s.dragRotate && (event.pointerType !== 'mouse' || event.button === 0)) {
         motion.dragging = true;
+        motion.reset = null;
         motion.yawVelocity = 0;
         motion.pitchVelocity = 0;
         element.setPointerCapture?.(event.pointerId);
@@ -183,7 +184,7 @@ const Stage = ({ object, settingsRef, visibleRef, onReady }) => {
           m.yaw += dx * DRAG_SPEED;
           m.yawVelocity = m.yawVelocity * 0.4 + ((dx * DRAG_SPEED) / elapsed) * 0.6;
           if (!s.turntable) {
-            m.pitch = THREE.MathUtils.clamp(m.pitch + dy * DRAG_SPEED, -PITCH_LIMIT, PITCH_LIMIT);
+            rotateModel(m.orientation, dx * DRAG_SPEED, dy * DRAG_SPEED);
             m.pitchVelocity = m.pitchVelocity * 0.4 + ((dy * DRAG_SPEED) / elapsed) * 0.6;
           }
           m.idle = 0;
@@ -228,7 +229,8 @@ const Stage = ({ object, settingsRef, visibleRef, onReady }) => {
       if (!s.resetOnDoubleClick) return;
       const m = motion;
       const turns = Math.round((m.yaw - toRadians(s.startAngle)) / (Math.PI * 2));
-      m.reset = { yaw: toRadians(s.startAngle) + turns * Math.PI * 2, pitch: toRadians(s.tilt) };
+      m.reset = { yaw: toRadians(s.startAngle) + turns * Math.PI * 2,
+        orientation: initialModelRotation(toRadians(s.tilt), toRadians(s.startAngle)) };
       m.zoomGoal = 1;
       m.yawVelocity = 0;
       m.pitchVelocity = 0;
@@ -239,10 +241,13 @@ const Stage = ({ object, settingsRef, visibleRef, onReady }) => {
     const onKeyDown = event => {
       const s = settingsRef.current;
       if (event.key === 'Home') onDoubleClick();
-      else if (s.dragRotate && event.key === 'ArrowLeft') motion.yaw -= 0.12;
-      else if (s.dragRotate && event.key === 'ArrowRight') motion.yaw += 0.12;
-      else if (s.dragRotate && event.key === 'ArrowUp') motion.pitch = Math.min(PITCH_LIMIT, motion.pitch + 0.12);
-      else if (s.dragRotate && event.key === 'ArrowDown') motion.pitch = Math.max(-PITCH_LIMIT, motion.pitch - 0.12);
+      else if (s.dragRotate && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
+        const horizontal = event.key === 'ArrowLeft' ? -0.12 : event.key === 'ArrowRight' ? 0.12 : 0;
+        const vertical = event.key === 'ArrowUp' ? 0.12 : event.key === 'ArrowDown' ? -0.12 : 0;
+        motion.yaw += horizontal;
+        if (!s.turntable) rotateModel(motion.orientation, horizontal, vertical);
+        motion.reset = null;
+      }
       else if (s.zoom && ['+', '=', '-'].includes(event.key)) motion.zoomGoal = THREE.MathUtils.clamp(motion.zoomGoal * (event.key === '-' ? 0.9 : 1.1), s.minZoom, s.maxZoom);
       else return;
       event.preventDefault();
@@ -295,20 +300,24 @@ const Stage = ({ object, settingsRef, visibleRef, onReady }) => {
 
     if (m.reset) {
       m.yaw += (m.reset.yaw - m.yaw) * (1 - Math.exp(-dt * 7));
-      m.pitch += (m.reset.pitch - m.pitch) * (1 - Math.exp(-dt * 7));
-      if (Math.abs(m.reset.yaw - m.yaw) < 0.001 && Math.abs(m.reset.pitch - m.pitch) < 0.001) m.reset = null;
+      m.orientation.slerp(m.reset.orientation, 1 - Math.exp(-dt * 7));
+      if (Math.abs(m.reset.yaw - m.yaw) < 0.001 && m.orientation.angleTo(m.reset.orientation) < 0.001) {
+        m.orientation.copy(m.reset.orientation);
+        m.reset = null;
+      }
     } else if (!m.dragging) {
       const decay = Math.exp(-dt * 4.5);
       m.yaw += m.yawVelocity * dt;
-      m.pitch = THREE.MathUtils.clamp(m.pitch + m.pitchVelocity * dt, -PITCH_LIMIT, PITCH_LIMIT);
+      if (!s.turntable) rotateModel(m.orientation, m.yawVelocity * dt, m.pitchVelocity * dt);
       m.yawVelocity *= decay;
       m.pitchVelocity *= decay;
-      if (s.turntable) m.pitch += (toRadians(s.tilt) - m.pitch) * (1 - Math.exp(-dt * 4));
     }
 
     const spinning = s.autoRotate && !reduce && !m.dragging && m.idle > s.autoRotateDelay;
     m.spinSpeed += ((spinning ? s.autoRotateSpeed : 0) - m.spinSpeed) * (1 - Math.exp(-dt * 2));
     m.yaw += m.spinSpeed * dt;
+    if (!s.turntable) rotateModel(m.orientation, m.spinSpeed * dt);
+    else m.orientation.copy(initialModelRotation(toRadians(s.tilt), m.yaw));
 
     m.zoom += (m.zoomGoal - m.zoom) * (1 - Math.exp(-dt * 8));
     m.tiltX += (m.tiltGoalX - m.tiltX) * (1 - Math.exp(-dt * 6));
@@ -335,7 +344,8 @@ const Stage = ({ object, settingsRef, visibleRef, onReady }) => {
     floatGroup.position.y = rise + bob;
     floatGroup.scale.setScalar(grow);
     tiltGroup.rotation.set(m.tiltX, m.tiltY, 0);
-    spinGroup.rotation.set(m.pitch, m.yaw + twist, 0, 'YXZ');
+    spinGroup.quaternion.copy(m.orientation);
+    if (twist) rotateModel(spinGroup.quaternion, twist);
 
     const settling =
       m.intro < 1 ||
@@ -354,7 +364,7 @@ const Stage = ({ object, settingsRef, visibleRef, onReady }) => {
     <group ref={placeRef}>
       <group ref={floatRef}>
         <group ref={tiltRef}>
-          <group ref={spinRef}>
+          <group ref={spinRef} name="model-orientation">
             <group
               ref={fitRef}
               scale={bounds.scale}
