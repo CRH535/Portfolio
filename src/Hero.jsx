@@ -27,6 +27,7 @@ export function Hero() {
   return (
     <section id="home" ref={root} className="hero" aria-labelledby="hero-title">
       <canvas className="hero__rain" aria-hidden="true" />
+      <canvas className="hero__portrait" role="img" aria-label="Retrato de Chris Heverton em partículas" />
       <div className="hero-intro" aria-hidden="true">
         <div className="hero-intro__word hero-intro__name">
           {[...heroContent.name].map((letter, i) => <span key={i}>{letter}</span>)}

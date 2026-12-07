@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { createRainStreams, advanceRainStream, RAIN_TRAIL_LENGTH } from './rainStream';
+import { createHeroPortrait } from './heroPortrait';
 
 const RAIN_OPACITY = 1;
 const RAIN_DENSITY_MULTIPLIER = 1.5;
@@ -211,7 +212,8 @@ export function createHeroAnimation(root) {
     detail: { from: name.textContent.trim(), progress: decoding.progress },
   }));
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let timeline, rain, rainReveal;
+  const portraitReveal = { progress: 0 };
+  let timeline, rain, rainReveal, portrait;
   let unlockScroll;
   let disposed = false, finished = false;
   function lockScroll() {
@@ -240,6 +242,7 @@ export function createHeroAnimation(root) {
     updateDecode();
     gsap.set(title, { opacity: 1, clearProps: 'transform,clipPath' });
     gsap.set(intro, { autoAlpha: 0 });
+    if (!portrait?.ready || portraitReveal.progress < 1) portrait?.draw(1);
     root.dataset.introState = 'complete';
     rain?.sync();
     unlockScroll?.();
@@ -256,6 +259,7 @@ export function createHeroAnimation(root) {
   }
   try {
     rain = createRain(rainCanvas, root, motion);
+    portrait = createHeroPortrait(root.querySelector('.hero__portrait'));
     if (motion.matches) finish();
     else {
       root.dataset.introState = 'playing';
@@ -301,7 +305,16 @@ export function createHeroAnimation(root) {
         .to(title, {
           x: 0, y: 0, scale: 1,
           duration: 0.85, ease: 'power3.inOut',
-        }, 3.08);
+        }, 3.08)
+        .call(() => {
+          if (!portrait?.ready) finish();
+        })
+        .to(portraitReveal, {
+          progress: 1,
+          duration: 1.15,
+          ease: 'none',
+          onUpdate: () => portrait?.draw(portraitReveal.progress),
+        });
     }
   } catch (error) {
     console.warn('Intro unavailable; HTML content preserved.', error);
@@ -315,6 +328,7 @@ export function createHeroAnimation(root) {
       previous = rect;
       if (!finished) finish();
       rain?.resize();
+      portrait?.resize();
     }
   });
   resizeObserver.observe(root);
@@ -324,6 +338,7 @@ export function createHeroAnimation(root) {
     rainReveal?.kill();
     unlockScroll?.();
     rain?.dispose();
+    portrait?.dispose();
     resizeObserver.disconnect();
     motion.removeEventListener('change', onMotionChange);
   } };
