@@ -479,6 +479,8 @@ const ElectricBorder = ({
     let visible = true;
     let pageVisible = document.visibilityState !== 'hidden';
     let lost = false;
+    let lastRender = 0;
+    const compact = window.matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)');
 
     let resizePending = false;
     const applyResize = () => {
@@ -487,7 +489,7 @@ const ElectricBorder = ({
       const height = Math.max(1, container.offsetHeight);
       const canvasWidth = width + MARGIN * 2;
       const canvasHeight = height + MARGIN * 2;
-      const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(PIXEL_BUDGET / (canvasWidth * canvasHeight)));
+      const ratio = Math.min(window.devicePixelRatio || 1, compact.matches ? 1.25 : 2, Math.sqrt(PIXEL_BUDGET / (canvasWidth * canvasHeight)));
       const pixelWidth = Math.max(1, Math.round(canvasWidth * ratio));
       const pixelHeight = Math.max(1, Math.round(canvasHeight * ratio));
       if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -582,6 +584,14 @@ const ElectricBorder = ({
 
     const frame = now => {
       raf = 0;
+      if (lost || !visible || !pageVisible) return;
+      const interval = 1000 / (compact.matches ? 30 : 45);
+      const elapsed = now - lastRender;
+      if (!resizePending && lastRender && elapsed < interval) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      lastRender = now - elapsed % interval;
       if (resizePending) {
         resizePending = false;
         applyResize();
@@ -665,6 +675,7 @@ const ElectricBorder = ({
     const wake = () => {
       if (raf || lost || !visible || !pageVisible) return;
       last = performance.now();
+      lastRender = 0;
       raf = requestAnimationFrame(frame);
     };
     wakeRef.current = () => {
@@ -685,6 +696,7 @@ const ElectricBorder = ({
     };
 
     const onPointerMove = event => {
+      if (!settingsRef.current.interactive) return;
       locate(event);
       if (pointer.near) wake();
     };

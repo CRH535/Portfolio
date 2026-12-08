@@ -403,6 +403,7 @@ export function VenomButton({
       ptr.y = (e.clientY - r.top) / k;
       ptr.inside = ptr.x >= 0 && ptr.y >= 0 && ptr.x <= w && ptr.y <= h;
       if (ptr.inside) { touched = true; ptr.last = performance.now(); }
+      if (ptr.inside || mode !== 'idle') wake();
     };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") {
@@ -425,7 +426,10 @@ export function VenomButton({
       if (e.type === "pointercancel") { ptr.inside = false; ptr.last = ptr.upAt; }
     };
     // a mouse that leaves the window sends no more moves, so without this the goo would keep holding
-    const onLeaveWindow = () => { if (!ptr.touch) ptr.inside = false; };
+    const onLeaveWindow = () => {
+      if (!ptr.touch) ptr.inside = false;
+      wake();
+    };
     window.addEventListener("pointermove", onMove, { passive: true });
     stage.addEventListener("pointerdown", onDown, { passive: true });
     window.addEventListener("pointerup", onUp, { passive: true });
@@ -876,35 +880,50 @@ export function VenomButton({
     // Animated: one rAF loop that sleeps while the button is off screen. Reduced motion: no loop,
     // the still pill is drawn once at the start and again whenever the stage is resized.
     const frame = (now: number) => {
-      raf = visible ? requestAnimationFrame(frame) : 0;
-      if (visible) draw(now);
+      raf = 0;
+      if (!visible || document.hidden) return;
+      const previousLean = lean;
+      draw(now);
+      const settling = Math.abs(mound) + Math.abs(moundV) > 0.02 || Math.abs(lean - previousLean) > 0.001;
+      const engaged = ptr.inside && near.dist <= sense + 25;
+      if (!reduced && (ghostOn || engaged || mode !== 'idle' || settling || spikes.length || drops.length)) raf = requestAnimationFrame(frame);
     };
+    function wake() {
+      if (raf || reduced || !visible || document.hidden) return;
+      prev = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
     const ro = new ResizeObserver(() => {
       fit();
       if (reduced) draw(performance.now());
+      else wake();
     });
     ro.observe(stage);
     // the still pill is not re-measured every frame, so redraw when the button itself changes size
-    if (reduced) ro.observe(btn);
+    ro.observe(btn);
     fit();
     let io: IntersectionObserver | null = null;
     if (reduced) {
       draw(performance.now());
     } else {
-      raf = requestAnimationFrame(frame);
+      wake();
       io = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
-        if (visible && !raf) {
-          prev = performance.now();
-          raf = requestAnimationFrame(frame);
-        }
+        wake();
       });
       io.observe(stage);
     }
+    const onVisibility = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      wake();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       cancelAnimationFrame(raf);
       io?.disconnect();
       ro.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener("pointermove", onMove);
       stage.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);

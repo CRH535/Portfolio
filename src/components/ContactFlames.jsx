@@ -238,7 +238,7 @@ export default function ContactFlames() {
       raf = 0;
       const interval = 1000 / (compact.matches ? 30 : 45);
       const elapsed = now - lastRender;
-      if (lastRender && elapsed < interval - 0.5) {
+      if (lastRender && elapsed < interval) {
         raf = requestAnimationFrame(tick);
         return;
       }
