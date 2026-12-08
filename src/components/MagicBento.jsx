@@ -291,8 +291,8 @@ const MagicBento = ({
         if (particle.x < -4) particle.x = rect.width + 4;
         if (particle.x > rect.width + 4) particle.x = -4;
         const distance = Math.hypot(particle.x - lx, particle.y - ly) / reach;
-        if (distance >= 1) continue;
-        const falloff = 1 - distance * distance * (3 - 2 * distance);
+        if (!touchOnly && distance >= 1) continue;
+        const falloff = touchOnly ? 1 : 1 - distance * distance * (3 - 2 * distance);
         const twinkle = 0.55 + 0.45 * Math.sin(now * 0.001 * particle.rate + particle.phase);
         const alpha = state.stars * falloff * twinkle;
         if (alpha < 0.01) continue;
