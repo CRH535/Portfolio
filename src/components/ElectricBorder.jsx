@@ -385,6 +385,118 @@ const nearestOn = (path, x, y) => {
   return y < 0 ? 4 * quarter - t : 2 * quarter + t;
 };
 
+// Touch devices draw only the animated outline instead of shading the whole card.
+function createTouchBorder(container, canvas, settingsRef, wakeRef) {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0, last = 0, time = 0, power = 0;
+  let visible = false, width = 0, height = 0;
+  let geometryKey = '';
+  let points = [];
+  canvas.dataset.renderer = 'canvas2d';
+
+  function resize() {
+    const s = settingsRef.current;
+    const key = [container.offsetWidth, container.offsetHeight, s.borderRadius, s.offset].join(',');
+    if (key !== geometryKey) {
+      geometryKey = key;
+      width = container.offsetWidth;
+      height = container.offsetHeight;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.width = Math.round((width + MARGIN * 2) * ratio);
+      canvas.height = Math.round((height + MARGIN * 2) * ratio);
+      canvas.style.width = `${width + MARGIN * 2}px`;
+      canvas.style.height = `${height + MARGIN * 2}px`;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const path = pathOf(width, height, s.borderRadius, s.offset);
+      const count = Math.max(64, Math.ceil(path.perimeter / 5));
+      points = Array.from({ length: count }, (_, index) => pointOn(path, index / count * path.perimeter));
+    }
+    wake();
+  }
+
+  function paint(now) {
+    frame = 0;
+    if (!visible || document.hidden) return;
+    if (last && now - last < 1000 / 30) {
+      frame = requestAnimationFrame(paint);
+      return;
+    }
+    const dt = last ? Math.min((now - last) / 1000, 0.1) : 1 / 30;
+    last = now;
+    const s = settingsRef.current;
+    time += dt * s.speed;
+    const target = Number(s.active);
+    power = motion.matches ? target : power + (target - power) * (1 - Math.exp(-dt / 0.18));
+    if (Math.abs(target - power) < 0.003) power = target;
+    context.clearRect(0, 0, width + MARGIN * 2, height + MARGIN * 2);
+    context.lineJoin = 'round';
+    context.lineCap = 'round';
+    const color = channels => `rgb(${channels.map(c => Math.round(c * 255)).join(',')})`;
+    context.shadowColor = color(s.glowColor);
+    for (let strand = 0; strand < s.strands && power > 0; strand++) {
+      context.beginPath();
+      for (let index = 0; index <= points.length; index++) {
+        const point = points[index % points.length];
+        const angle = index / points.length * Math.PI * 2;
+        const wave = Math.sin(angle * 13 - time * 2 + strand * 2.1) * 0.7
+          + Math.sin(angle * 49 + time * 5 + strand * 7) * 0.22
+          + Math.sin(angle * 111 - time * 9) * 0.08;
+        const offset = wave * (2 + s.spread * 9) * (0.7 + s.chaos);
+        const x = width / 2 + MARGIN + point.x + point.nx * offset;
+        const y = height / 2 + MARGIN + point.y + point.ny * offset;
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+      context.globalAlpha = power * Math.min(1, s.intensity) * (strand === 0 ? 1 : 0.45);
+      context.strokeStyle = color(s.glowColor);
+      context.lineWidth = s.thickness * 1.6;
+      context.shadowBlur = 12 * s.glow;
+      context.stroke();
+      context.shadowBlur = 0;
+      context.strokeStyle = color(s.core);
+      context.lineWidth = s.thickness * 0.65;
+      context.stroke();
+    }
+    context.globalAlpha = 1;
+    if (!motion.matches && (s.active || power > 0)) frame = requestAnimationFrame(paint);
+  }
+
+  function wake() {
+    if (frame || !visible || document.hidden) return;
+    last = 0;
+    frame = requestAnimationFrame(paint);
+  }
+  const observer = new ResizeObserver(resize);
+  observer.observe(container);
+  const intersection = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    wake();
+  });
+  intersection.observe(container);
+  const sync = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    wake();
+  };
+  document.addEventListener('visibilitychange', sync);
+  motion.addEventListener('change', sync);
+  wakeRef.current = resize;
+  resize();
+  return () => {
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    intersection.disconnect();
+    document.removeEventListener('visibilitychange', sync);
+    motion.removeEventListener('change', sync);
+    wakeRef.current = null;
+  };
+}
+
 const ElectricBorder = ({
   children,
   color = '#7df9ff',
@@ -445,6 +557,10 @@ const ElectricBorder = ({
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
+
+    if (window.matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)').matches) {
+      return createTouchBorder(container, canvas, settingsRef, wakeRef);
+    }
 
     const gl = canvas.getContext('webgl2', {
       alpha: true,
