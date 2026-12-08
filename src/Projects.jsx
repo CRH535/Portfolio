@@ -3,6 +3,7 @@ import { ProjectLogo } from './ProjectLogo';
 import InlineRotatingText from './components/InlineRotatingText';
 import ProjectCardFrame from './components/ProjectCardFrame';
 import ProjectActions from './components/ProjectActions';
+import { readThemeColor } from './theme';
 import './projects.css';
 
 const projects = [{
@@ -38,7 +39,7 @@ export function Projects() {
       <div className="projects__list">
         {projects.map(project => <ProjectCardFrame key={project.id}>
           <MagicBento className="projects__bento" items={[project]} columns={1}
-            rowHeight={205} gap={12} radius={15} glowColor="#73e5d5"
+            rowHeight={205} gap={12} radius={15} glowColor={readThemeColor('primary')}
             spotlightRadius={280} particleCount={120} textAutoHide
             enableBorderGlow={false} enableSpotlight enableStars enableTilt={false}
             enableMagnetism={false} clickEffect={false} intro />

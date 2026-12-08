@@ -2,11 +2,12 @@ import Magnet from './Magnet';
 
 const spring = { stiffness: 380, damping: 40 };
 
-function MagneticLink({ children, ...props }) {
+function MagneticLink({ children, primary = false, ...props }) {
   return (
     <Magnet padding={150} magnetStrength={10} spring={spring} scale={1.1} tilt={5}
       wrapperClassName="project-actions__magnet">
-      <a className="project-action" target="_blank" rel="noopener noreferrer" {...props}>
+      <a className={primary ? 'project-action project-action--primary' : 'project-action'}
+        target="_blank" rel="noopener noreferrer" {...props}>
         {children}
       </a>
     </Magnet>
@@ -21,7 +22,7 @@ export default function ProjectActions({ name, githubUrl, siteUrl }) {
         GitHub
       </MagneticLink>
       {siteUrl ? (
-        <MagneticLink href={siteUrl} aria-label={`Acessar ${name} (abre em nova aba)`}>
+        <MagneticLink primary href={siteUrl} aria-label={`Acessar ${name} (abre em nova aba)`}>
           Acessar <span aria-hidden="true">↗</span>
         </MagneticLink>
       ) : (

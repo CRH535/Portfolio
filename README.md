@@ -7,7 +7,7 @@ npm install
 npm run dev
 ```
 
-Abra http://127.0.0.1:5173/. `npm run build` gera a versão de produção; `npm test` executa os cinco testes da chuva com o runner nativo do Node.
+Abra http://127.0.0.1:5173/. `npm run build` gera a versão de produção. `npm test` verifica a chuva e a rotação dos modelos com o runner nativo do Node.
 
 ## GitHub Pages
 
@@ -32,7 +32,7 @@ Para desfazer uma atualização publicada, reverta o commit e envie para `main`.
 
 ## Primeira tela
 
-- Chris pequeno no canto superior esquerdo e PORTFOLIO em destaque na parte inferior, com degradê prateado.
+- Chris pequeno no canto superior esquerdo e PORTFOLIO em destaque na parte inferior, com degradê do branco suave ao cinza esverdeado.
 - Textos editáveis no objeto `heroContent` de `src/Hero.jsx`. Ao alterar o nome, atualize também `index.html`.
 - Entrada de 2,8 segundos: pixels dispersos formam Chris, depois PORTFOLIO, e dão lugar ao texto. Todos os pixels têm destino nas letras.
 - Os destinos são amostrados da silhueta do texto em canvas auxiliar, usando fonte, espaçamento e posição do HTML. O loop da intro termina ao concluir ou desmontar.
@@ -41,31 +41,33 @@ Para desfazer uma atualização publicada, reverta o commit e envie para `main`.
 
 ## Fundo
 
-A chuva é original em Canvas 2D. São duas trilhas independentes por coluna, com velocidades próprias e início acima da tela. Apenas a ponta branca muda de símbolo e desce; as dez letras verdes anteriores mantêm posição e símbolo, com remoção da mais antiga ao escrever outra.
+A chuva é original em Canvas 2D. São duas trilhas independentes por coluna, com velocidades próprias e início acima da tela. Apenas a ponta verde-clara muda de símbolo e desce. As dez letras esmeralda anteriores mantêm posição e símbolo, com remoção da mais antiga ao escrever outra.
 
-A densidade horizontal usa o multiplicador 1,5× (base: 20 px no desktop e 26 px no celular). O bloom tem exposição 8×, quatro composições aditivas próximas e halo amplo de 18 px com brilho 3,5×; as pontas brancas têm sombra de 44 px. O buffer usa 50% de resolução no desktop e 40% no celular. A chuva desenha a cerca de 30 quadros por segundo e pausa fora da seção ou com a aba oculta.
+A densidade horizontal usa o multiplicador 1,5× (base: 20 px no desktop e 26 px no celular). O brilho é composto em buffers de 50% da resolução no desktop e 40% no celular. Uma máscara atenua a chuva atrás dos textos e controles. A chuva pausa fora da seção ou com a aba oculta.
+
+As cores da interface ficam em `src/theme.css`. Canvas e WebGL leem os mesmos tokens pelo módulo `src/theme.js`.
 
 ## Tech Text
 
 [Componente oficial do React Bits](https://reactbits.dev/text-animations/tech-text), revisão `5427a690fb5f489113f83cbfbde0f29e7f345e0c` do [repositório oficial](https://github.com/DavidHDev/react-bits). Arquivos em `src/components/TechText.jsx` e `TechText.css`; licença MIT + Commons Clause preservada em `TechText.LICENSE.md`.
 
-Adaptações locais: alinhamento à fonte/posição do HTML, degradê prateado, elemento inline, fallback de texto e respeito dinâmico a movimento reduzido. Arraste, impulso no clique, varredura automática e intro própria estão desativados. O componente usa apenas React, sem dependências adicionais.
+Adaptações locais: alinhamento à fonte/posição do HTML, degradê do título, elemento inline, fallback de texto e respeito dinâmico a movimento reduzido. Arraste, impulso no clique, varredura automática e intro própria estão desativados. O componente usa apenas React, sem dependências adicionais.
 
 ## Target Cursor
 
 [Target Cursor oficial do React Bits](https://reactbits.dev/animations/target-cursor), revisão `5427a690fb5f489113f83cbfbde0f29e7f345e0c`, em `src/components/TargetCursor.jsx` e `TargetCursor.css`, com licença preservada em `TargetCursor.LICENSE.md`.
 
-Configuração do preset Tight aplicada em `src/SiteCursor.jsx`: giro 1,8 s, transição de hover 0,4 s, tamanho 24 px, cantos 7 px, espessura 4,5 px, padding 2 px e ponto 2 px. Blend mode Difference, Match Radius, rótulo, feedback de clique e ocultação do cursor padrão ligados; paralaxe desligada. Ciano `#73e5d5` fora dos alvos e prata `#f1f3f6` sobre eles.
+Configuração do preset Tight aplicada em `src/SiteCursor.jsx`: giro 1,8 s, transição de hover 0,4 s, tamanho 24 px, cantos 7 px, espessura 4,5 px, padding 2 px e ponto 2 px. Blend mode Difference, Match Radius, rótulo, feedback de clique e ocultação do cursor padrão ligados; paralaxe desligada. Esmeralda fora dos alvos e branco suave sobre eles.
 
 Um único cursor atende todas as seções, incluindo títulos, links e ferramentas, sem bloquear Tech Text, cards ou o modelo 3D. Dispositivos de toque e movimento reduzido usam o cursor padrão. A mudança de preferência em tempo real restaura os estilos e remove o cursor personalizado.
 
-O Shape Grid oficial do React Bits fica atrás do conteúdo a partir do About Me (`src/SectionBackground.jsx`), sem alterar a chuva do Home. Usa hexágonos de 20 px, linhas de 2,5 px, direção estacionária, raio 2,6, preenchimento 0,3, rastro 0,45, fade 0,65, twinkle 0,1 e glow 0,65. O canvas acompanha a tela para evitar uma superfície do tamanho da página inteira; pausa fora da tela e com a aba oculta. Movimento reduzido exibe a grade estática.
+A configuração de fundo `src/SectionBackground.jsx` usa o Shape Grid oficial do React Bits para as seções posteriores ao Home. Usa hexágonos de 20 px, linhas de 2,5 px, direção estacionária, raio 2,6, preenchimento 0,3, rastro 0,45, fade 0,65, twinkle 0,35 e glow 0,4. O canvas acompanha a tela para evitar uma superfície do tamanho da página inteira e pausa fora da tela ou com a aba oculta. Movimento reduzido exibe a grade estática.
 
 A grade hexagonal estacionária usa cache da malha, geometria e fases pré-calculadas, sprites reutilizáveis de brilho e cálculo da cascata por anel. O tamanho do canvas é atualizado pelo ResizeObserver, sem medir o layout a cada quadro. As configurações visuais permanecem iguais. A comparação de imagens e o perfil local estão em `output/playwright/compare-shape-grid.cjs` e `profile-shape-grid.cjs`.
 
 ## Validação
 
-- `npm test`: símbolos e posições verdes estáveis, limite de dez letras, mudança da ponta branca, quadro estático, reinício da coluna e entrada acima da tela.
+- `npm test` verifica a estabilidade dos símbolos da chuva, o limite de dez letras por trilha, a mudança da ponta, o quadro estático, o reinício e a entrada da coluna, além da rotação dos modelos 3D.
 - `npm run build`: compilação de produção.
 - Roteiros locais e capturas em `output/playwright/`, ignorados pelo Git. Verificações visuais em Chromium desktop e celular emulado; não representam teste em aparelho físico.
 - `output/playwright/verify-target-cursor.cjs`: medidas, rotação, encaixe e padding, rótulos, cores, ausência de paralaxe, feedback de clique, Tech Text, restauração do cursor padrão e contexto móvel com toque.

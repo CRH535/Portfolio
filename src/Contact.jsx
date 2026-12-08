@@ -5,6 +5,7 @@ import ElectricBorder from './components/ElectricBorder';
 import { VenomButton } from './components/VenomButton';
 import { useTouchOnly } from './useTouchOnly';
 import CardParticles from './components/CardParticles';
+import { readThemeColor } from './theme';
 
 const githubUrl = 'https://github.com/CRH535';
 const email = 'chrisheverton@gmail.com';
@@ -34,9 +35,9 @@ export function Contact() {
           <div className="contact__message-shell" data-electric-active={electricActive}
             onPointerEnter={event => { if (event.pointerType === 'mouse') setMessageHovered(true); }}
             onPointerLeave={() => setMessageHovered(false)}>
-            <ElectricBorder className="contact__message" color="#73e5d5"
+            <ElectricBorder className="contact__message" color={readThemeColor('primary')}
               speed={1} chaos={0.5} spread={0.6} thickness={1.5} strands={3}
-              glow={0.6} intensity={0.8} arcs={0.1} flicker={0}
+              glow={0.42} intensity={0.7} arcs={0.1} flicker={0}
               borderRadius={24} offset={0} cursorRadius={90}
               active={electricActive} interactive={false} intro>
               <CardParticles />

@@ -11,7 +11,7 @@
   left: 0;
   box-sizing: border-box;
   border-style: solid;
-  border-color: var(--target-cursor-color, #ffffff);
+  border-color: var(--target-cursor-color, var(--color-text));
   transform-origin: 0 0;
   will-change: transform;
 }
@@ -21,7 +21,7 @@
   top: 0;
   left: 0;
   border-radius: 50%;
-  background: var(--target-cursor-color, #ffffff);
+  background: var(--target-cursor-color, var(--color-text));
   will-change: transform;
 }
 
@@ -29,7 +29,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  color: var(--target-cursor-color, #ffffff);
+  color: var(--target-cursor-color, var(--color-text));
   font-size: 12px;
   font-weight: 500;
   line-height: 1;

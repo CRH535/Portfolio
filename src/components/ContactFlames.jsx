@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
+import { hexColorChannels, readThemeColor } from '../theme';
 
 // Original heat simulation + WebGL glyph rendering inspired by the supplied video.
 // Tuned from the reference for the contact section's taller layout and palette.
 export const contactFlameSettings = {
   glyphSize: 11, spacing: 1, height: 0.92, fuel: 1.2, turbulence: 1,
-  wind: 0.15, flicker: 0.5, sparks: 0.9, smoke: 0.35, pulse: 0,
-  speed: 1, glow: 0.35, intensity: 1, snuffRadius: 70, snuffStrength: 0.8,
-  stokeStrength: 1, body: [43, 182, 115], core: [183, 255, 240],
+  wind: 0.15, flicker: 0.5, sparks: 0.55, smoke: 0.35, pulse: 0,
+  speed: 1, glow: 0.22, intensity: 0.82, snuffRadius: 70, snuffStrength: 0.8,
+  stokeStrength: 1,
 };
 
 const glyphs = '.,:;+*icoseatxZ2D8%#MW@';
@@ -21,6 +22,8 @@ export default function ContactFlames() {
     const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' });
     if (!gl) { canvas.dataset.state = 'unavailable'; return; }
     const s = contactFlameSettings;
+    const body = hexColorChannels(readThemeColor('primary', canvas));
+    const core = hexColorChannels(readThemeColor('primary-hover', canvas));
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const atlas = document.createElement('canvas');
     const paint = atlas.getContext('2d');
@@ -63,8 +66,7 @@ export default function ContactFlames() {
     for (let shade = 0; shade < shades; shade++) {
       const value = shade / (shades - 1);
       const hot = Math.max(0, (value - 0.24) / 0.76);
-      const white = Math.max(0, (value - 0.81) / 0.19);
-      const color = s.body.map((c, i) => Math.round(mix(mix(c * (0.32 + value * 0.68), s.core[i], hot), 255, white)));
+      const color = body.map((c, i) => Math.round(mix(c * (0.32 + value * 0.68), core[i], hot)));
       paint.fillStyle = `rgb(${color.join(',')})`;
       for (let g = 0; g < glyphs.length; g++) paint.fillText(glyphs[g], g * tileW, shade * tileH);
     }
@@ -84,6 +86,7 @@ export default function ContactFlames() {
       varying vec2 uv;
       uniform sampler2D field, atlas;
       uniform vec2 size, grid, cell, atlasSize;
+      uniform vec3 bodyColor, coreColor;
       uniform float time, glowStrength, smoke;
       float hash(vec2 p) {
         vec3 n = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973));
@@ -105,7 +108,7 @@ export default function ContactFlames() {
         vec2 coord=p/cell/grid;
         float blurHeat=texture2D(field,coord).g;
         blurHeat=min(1.,blurHeat+.8*exp(-(size.y-p.y)/61.));
-        vec3 light=mix(vec3(.02,.47,.35),vec3(.7,1.,.94),pow(blurHeat,2.))*pow(blurHeat,1.55)*glowStrength*1.27;
+        vec3 light=mix(bodyColor*.5,coreColor,pow(blurHeat,2.))*pow(blurHeat,1.55)*glowStrength*1.27;
         float lane=floor(p.x/34.);
         float rise=26.+hash(vec2(lane,4.))*40.;
         vec2 sp=vec2(p.x+sin(time*1.2+p.y*.017)*6.,p.y+time*rise);
@@ -116,7 +119,7 @@ export default function ContactFlames() {
         float sparkle=.65+.35*sin(time*5.+hash(sparkCell)*18.);
         float spark=step(${(1 - 0.13 * s.sparks).toFixed(4)},hash(sparkCell))*sparkle*(.72*exp(-distance*1.15)+.16*exp(-distance*.33));
         float haze=smoke*smoothstep(.03,.13,blurHeat)*(1.-smoothstep(.13,.3,blurHeat))*.1;
-        vec3 color=ink.rgb*alpha+light+vec3(.75,1.,.9)*spark+vec3(.23,.3,.28)*haze;
+        vec3 color=ink.rgb*alpha+light+coreColor*spark+bodyColor*.35*haze;
         gl_FragColor=vec4(color*${s.intensity.toFixed(2)},min(1.,alpha+max(max(light.r,light.g),light.b)+spark+haze));
       }`);
     if (!vertex || !fragment) { if (vertex) gl.deleteShader(vertex); if (fragment) gl.deleteShader(fragment); canvas.dataset.state = 'unavailable'; return; }
@@ -128,7 +131,7 @@ export default function ContactFlames() {
     const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]), gl.STATIC_DRAW);
     const position = gl.getAttribLocation(program, 'position'); gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-    const uniforms = Object.fromEntries(['field','atlas','size','grid','cell','atlasSize','time','glowStrength','smoke'].map(name=>[name,gl.getUniformLocation(program,name)]));
+    const uniforms = Object.fromEntries(['field','atlas','size','grid','cell','atlasSize','time','glowStrength','smoke','bodyColor','coreColor'].map(name=>[name,gl.getUniformLocation(program,name)]));
     const texture = unit => {
       const t=gl.createTexture(); gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,t);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
@@ -141,6 +144,8 @@ export default function ContactFlames() {
     gl.uniform1i(uniforms.field,0);gl.uniform1i(uniforms.atlas,1);
     gl.uniform2f(uniforms.cell,cellW,cellH);gl.uniform2f(uniforms.atlasSize,atlas.width,atlas.height);
     gl.uniform1f(uniforms.glowStrength,s.glow);gl.uniform1f(uniforms.smoke,s.smoke);
+    gl.uniform3fv(uniforms.bodyColor, body.map(channel => channel / 255));
+    gl.uniform3fv(uniforms.coreColor, core.map(channel => channel / 255));
     let heatPixels;
 
     function resize() {

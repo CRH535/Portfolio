@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { readThemeColor } from '../theme';
 
 export default function CardParticles() {
   const ref = useRef(null);
@@ -7,6 +8,7 @@ export default function CardParticles() {
     const canvas = ref.current;
     const context = canvas.getContext('2d');
     if (!context) return;
+    const color = readThemeColor('primary', canvas);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0;
     let height = 0;
@@ -23,7 +25,7 @@ export default function CardParticles() {
         particle.x = (particle.x + particle.vx * dt + width) % width;
         particle.y = (particle.y + particle.vy * dt + height) % height;
         const twinkle = 0.55 + 0.45 * Math.sin((motion.matches ? 0 : now * 0.001) * particle.rate + particle.phase);
-        context.globalAlpha = 0.65 * twinkle;
+        context.globalAlpha = twinkle;
         context.beginPath();
         context.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
         context.fill();
@@ -52,7 +54,7 @@ export default function CardParticles() {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.fillStyle = '#73e5d5';
+      context.fillStyle = color;
       particles = Array.from({ length: Math.min(140, Math.max(28, Math.round(width * height / 1400))) }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,

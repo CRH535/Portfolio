@@ -1,8 +1,8 @@
 .contact {
   --contact-gutter: max(6vw, calc((100vw - 1280px) / 2));
   position: relative;
-  color: #f1f5f4;
-  background: #111516;
+  color: var(--color-text);
+  background: var(--color-background);
   overflow: clip;
 }
 .contact__stage {
@@ -18,7 +18,7 @@
   height: 100%;
   z-index: -1;
   pointer-events: none;
-  opacity: .75;
+  opacity: .48;
   mask-image: linear-gradient(transparent, #000 25%);
 }
 .contact .contact__eyebrow { margin-bottom: 28px; }
@@ -33,10 +33,7 @@
 .contact em {
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  background: linear-gradient(110deg, #b2f6db, #73e5d5 50%, #3baeb9);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
+  color: var(--color-primary);
 }
 .contact__body {
   display: grid;
@@ -49,11 +46,11 @@
 .contact__message {
   height: 100%;
   padding: 28px var(--message-padding-inline);
-  border: 1px solid #73e5d533;
-  background: #111516db;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
-.contact__message p { margin: 0; color: #c2ceca; font-size: 20px; line-height: 1.7; }
-.contact__particles { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; z-index: 0; }
+.contact__message p { margin: 0; color: var(--color-text-muted); font-size: 20px; line-height: 1.7; }
+.contact__particles { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; z-index: 0; opacity: .24; }
 .contact__message > p, .contact__message > .contact__whatsapp, .contact__channel > span { position: relative; z-index: 2; }
 .contact__whatsapp.venom-button {
   justify-content: flex-start;
@@ -62,7 +59,7 @@
   padding-inline: var(--message-padding-inline);
 }
 .contact__whatsapp .venom-button__link { max-width: 100%; }
-.contact__message .contact__response-note { color: #9db9ae; font-size: 15px; line-height: 1.5; }
+.contact__message .contact__response-note { color: var(--color-text-muted); font-size: 15px; line-height: 1.5; }
 .contact__channels { display: grid; grid-auto-rows: 1fr; gap: 12px; }
 .contact__channel {
   position: relative;
@@ -73,41 +70,42 @@
   gap: 20px;
   min-height: 88px;
   padding: 14px 20px;
-  border: 1px solid #a7c8bd29;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #101817ed;
-  color: #edf7f3;
+  background: var(--color-surface);
+  color: var(--color-text);
   font-size: 15px;
   text-decoration: none;
 }
-.contact__channel-detail { display: flex; gap: 16px; color: #9db9ae; font: 14px/1.5 ui-monospace, monospace; }
+.contact__channel-detail { display: flex; gap: 16px; color: var(--color-text-muted); font: 14px/1.5 ui-monospace, monospace; }
 .contact__channel-label { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; }
-.contact__channel-label svg { width: 21px; height: 21px; flex-shrink: 0; color: #73e5d5; }
+.contact__channel-label svg { width: 21px; height: 21px; flex-shrink: 0; color: var(--color-primary); }
 @media (max-width: 420px) {
   .contact__channel { flex-wrap: wrap; gap: 8px; }
   .contact__channel-detail { width: 100%; padding-left: 33px; overflow-wrap: anywhere; }
 }
-.contact__channel--pending { color: #a3b4ae; }
-.contact__channel--pending .contact__channel-detail { color: #7f958b; }
+.contact__channel--pending { color: var(--color-text-muted); }
+.contact__channel--pending .contact__channel-detail { color: var(--color-text-muted); }
 .contact__link { transition: border-color .2s, background-color .2s; }
-.contact__link:hover { border-color: #73e5d5; background: #17332b; }
+.contact__link:hover { border-color: var(--color-primary); background: var(--color-primary-tint); }
+.contact__link:active { border-color: var(--color-primary-active); }
 .contact__footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
   padding: 20px var(--contact-gutter);
-  border-top: 1px solid #ffffff14;
-  background: #111516;
-  color: #969da7;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-text-muted);
   font-size: 12px;
   line-height: 1.5;
 }
 .contact__footer p { margin: 0; }
 .contact__footer-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 26px; }
 .contact__footer-nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
-.contact__footer-nav a:hover { color: #73e5d5; }
-.contact__footer-divider { width: 1px; height: 12px; background: #ffffff24; }
+.contact__footer-nav a:hover, .contact__footer-nav a:active { color: var(--color-primary); text-decoration: underline; }
+.contact__footer-divider { width: 1px; height: 12px; background: var(--color-border); }
 @media (max-width: 900px) {
   .contact__body { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .contact__footer { flex-direction: column; align-items: flex-start; gap: 10px; }
@@ -129,6 +127,5 @@
 }
 @media (prefers-reduced-motion: reduce) { .contact__link { transition: none; } }
 @media (hover: none) and (pointer: coarse) {
-  .contact__link { border-color: #73e5d550; background: #17332bed; }
-  .contact__message { border-color: #73e5d56b; }
+  .contact__link { border-color: var(--color-control-border); }
 }

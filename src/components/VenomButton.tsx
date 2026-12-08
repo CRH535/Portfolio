@@ -4,6 +4,7 @@
 // Source and usage terms are recorded in VenomButton.LICENSE.md.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "motion/react";
+import { hexColorChannels, readThemeColor } from "../theme";
 import './VenomButton.css';
 
 /* A cartoon glove pointer, drawn in a 32 x 36 box. The fingertip (the hotspot) sits at (11.5, 1). */
@@ -35,7 +36,7 @@ const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
  * (tapered capsules), spikes and droplets, all joined with a smooth minimum so every join melts
  * into the next. The field also carries a "thickness" so each part is shaded with its own round
  * profile: a pillow for the pill, a tube for a strand. Normals come from that height, and the
- * colour is a mint-green lacquer reflecting a simple studio: a softbox above, a window on the left,
+ * colour is an emerald lacquer reflecting a simple studio: a softbox above, a window on the left,
  * the pale floor below, plus two sharp glints.
  */
 const FRAG = `precision highp float;
@@ -50,6 +51,7 @@ uniform vec4 uDrop[${MDROP}];  // x, y, r, alive
 uniform vec4 uMound;    // from x, y to x, y
 uniform vec2 uMoundR;   // radius at base, radius at tip
 uniform float uLean;
+uniform vec3 uColor;
 
 vec2 smin(vec2 a, vec2 b, float k){
   // smooth union of (distance, thickness) pairs
@@ -161,10 +163,10 @@ void main(){
     vec3 n = normalize(vec3(g * slope, 1.0));
     vec3 R = reflect(vec3(0.0, 0.0, -1.0), n);
     float fres = 0.05 + 0.95 * pow(1.0 - max(n.z, 0.0), 3.0);
-    col = vec3(0.45, 0.90, 0.835) * (0.72 + 0.28 * max(n.z, 0.0))
-      + min(env(R) * fres, 1.0) * vec3(0.35, 0.45, 0.40);
-    col += pow(max(dot(R, normalize(vec3(-0.35, -0.75, 0.56))), 0.0), 70.0) * 1.2;
-    col += pow(max(dot(R, normalize(vec3(0.55, -0.35, 0.76))), 0.0), 140.0) * 0.55;
+    col = uColor * (0.83 + 0.17 * max(n.z, 0.0))
+      + min(env(R) * fres, 1.0) * (1.0 - uColor) * 0.22;
+    col += pow(max(dot(R, normalize(vec3(-0.35, -0.75, 0.56))), 0.0), 70.0) * 0.45;
+    col += pow(max(dot(R, normalize(vec3(0.55, -0.35, 0.76))), 0.0), 140.0) * 0.25;
   }
   float alpha = aa + (1.0 - aa) * sh;
   gl_FragColor = vec4(col * aa, alpha);
@@ -257,6 +259,13 @@ export function VenomButton({
   useEffect(() => {
     const stage = stageRef.current!, btn = btnRef.current!;
     const glc = glRef.current!, fxc = fxRef.current!, hc = handRef.current!;
+    const green = readThemeColor('primary', stage);
+    const lightGreen = readThemeColor('primary-hover', stage);
+    const deepGreen = readThemeColor('primary-active', stage);
+    const text = readThemeColor('text', stage);
+    const background = readThemeColor('background', stage);
+    const hairStroke = `rgba(${hexColorChannels(green).join(', ')}, 0.9)`;
+    const webStroke = `rgba(${hexColorChannels(deepGreen).join(', ')}, 0.6)`;
     const fx = fxc.getContext("2d"), hx = hc.getContext("2d");
     if (!fx || !hx) {
       setFallback(true);
@@ -314,7 +323,8 @@ export function VenomButton({
     };
     glc.addEventListener("webglcontextlost", onContextLost);
     gl.useProgram(prog);
-    for (const n of ["uRes", "uDpr", "uPill", "uPts", "uCount", "uSpk", "uSpkR", "uDrop", "uMound", "uMoundR", "uLean"]) U[n] = gl.getUniformLocation(prog, n);
+    for (const n of ["uRes", "uDpr", "uPill", "uPts", "uCount", "uSpk", "uSpkR", "uDrop", "uMound", "uMoundR", "uLean", "uColor"]) U[n] = gl.getUniformLocation(prog, n);
+    gl.uniform3fv(U.uColor, hexColorChannels(green).map(channel => channel / 255));
     quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     const aLoc = gl.getAttribLocation(prog, "a");
@@ -768,7 +778,7 @@ export function VenomButton({
       fx.lineCap = "round";
       fx.lineJoin = "round";
       if (list.length && (holding || mode === "snap")) {
-        fx.strokeStyle = "rgba(115,229,213,0.9)";
+        fx.strokeStyle = hairStroke;
         for (const st of list) {
           if (!st.hair) continue;
           fx.lineWidth = 0.7 * thin;
@@ -779,7 +789,7 @@ export function VenomButton({
           fx.stroke();
         }
         if (mode === "hold") {
-          fx.strokeStyle = "rgba(77,183,160,0.6)";
+          fx.strokeStyle = webStroke;
           fx.lineWidth = 0.5;
           for (const [a, b, i, j, kink] of webs) {
             const A = list[a], Bs = list[b];
@@ -812,7 +822,7 @@ export function VenomButton({
         hx.fillStyle = "rgba(0,0,0,0.15)";
         hx.fill(gloveP); hx.fill(cuffP);
         hx.restore();
-        hx.fillStyle = "#ffffff";
+        hx.fillStyle = text;
         hx.fill(cuffP);
         hx.fill(gloveP);
         // living black skin spreading out from each finger it holds, clipped to the glove
@@ -836,15 +846,15 @@ export function VenomButton({
             }
             hx.closePath();
             const grad = hx.createRadialGradient(cx0 - R * 0.35, cy0 - R * 0.4, 0, cx0, cy0, R * 1.15);
-            grad.addColorStop(0, "#b6ffdf");
-            grad.addColorStop(0.28, "#73e5d5");
-            grad.addColorStop(1, "#3ca883");
+            grad.addColorStop(0, lightGreen);
+            grad.addColorStop(0.28, green);
+            grad.addColorStop(1, deepGreen);
             hx.fillStyle = grad;
             hx.fill();
           }
           hx.restore();
         }
-        hx.strokeStyle = "#0b0b0b";
+        hx.strokeStyle = background;
         hx.lineWidth = 1.9; hx.stroke(cuffP);
         hx.lineWidth = 1.1; hx.stroke(cuffL);
         hx.lineWidth = 1.9; hx.stroke(gloveP);
@@ -862,7 +872,7 @@ export function VenomButton({
           // the last stretch of the strand runs over the glove, drawn as one smooth taper
           const from = NP - 4;
           hx.globalAlpha = on;
-          hx.strokeStyle = "#73e5d5";
+          hx.strokeStyle = green;
           for (let i = from; i < NP - 1; i++) {
             const f = i / (NP - 1);
             hx.lineWidth = Math.max(0.6, st.width * (3.0 - 1.9 * f) * thin * 2) * (st.hair ? 0.45 : 1);
@@ -960,10 +970,7 @@ export function VenomButton({
         whileTap={reduced ? undefined : { scale: 0.96 }}
         transition={{ type: "spring", stiffness: 420, damping: 18 }}
         className="venom-button__link"
-        style={{
-          background: fallback ? "linear-gradient(180deg,#b6ffdf 0%,#73e5d5 42%,#52bca5 100%)" : "transparent",
-          boxShadow: fallback ? "inset 0 1px 0 rgba(255,255,255,.14), inset 0 -1.5px 0 rgba(255,255,255,.22), 0 18px 28px -14px rgba(0,0,0,.55)" : "none",
-        }}
+        data-fallback={fallback}
       >
         {label}
       </motion.a>

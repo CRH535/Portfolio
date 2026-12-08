@@ -1,11 +1,13 @@
-.site-header { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 80px; padding: 18px clamp(24px, 4vw, 64px); border-bottom: 1px solid transparent; background: linear-gradient(#1013159e, #10131500); opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s, background-color .3s ease, border-color .3s ease; }
+.site-header { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 80px; padding: 18px clamp(24px, 4vw, 64px); border-bottom: 1px solid transparent; background: linear-gradient(color-mix(in srgb, var(--color-background) 96%, transparent), color-mix(in srgb, var(--color-background) 68%, transparent)); opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s, background-color .3s ease, border-color .3s ease; }
 .site-header[data-ready="true"] { opacity: 1; visibility: visible; }
-.site-header[data-scrolled="true"] { background-color: #101315ed; border-bottom-color: #d7e8e21f; }
-.site-header__brand { color: #f1f5f4; font-size: clamp(22px, 2vw, 28px); line-height: 1; font-weight: 900; letter-spacing: .045em; text-transform: uppercase; text-decoration: none; }
+.site-header[data-scrolled="true"] { background-color: var(--color-surface); border-bottom-color: var(--color-border); }
+.site-header__brand { color: var(--color-text); font-size: clamp(22px, 2vw, 28px); line-height: 1; font-weight: 900; letter-spacing: .045em; text-transform: uppercase; text-decoration: none; }
 .site-header__nav { display: flex; align-items: center; gap: clamp(20px, 2.5vw, 36px); }
-.site-header__link { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: #b8bfbe; font-size: 13px; font-weight: 600; line-height: 1.4; text-decoration: none; transition: color .2s ease; }
+.site-header__link { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-muted); font-size: 13px; font-weight: 600; line-height: 1.4; text-decoration: none; transition: color .2s ease; }
 .site-header__link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
-.site-header__link[aria-current], .site-header__link:hover { color: #f1f5f4; }
+.site-header__link[aria-current], .site-header__link:hover { color: var(--color-primary); }
+.site-header__brand:hover { color: var(--color-primary); }
+.site-header__link:active, .site-header__brand:active { color: var(--color-primary-hover); }
 .site-header__link[aria-current]::after, .site-header__link:hover::after { transform: scaleX(1); }
 #about, #skills, #projects, #contact { scroll-margin-top: 88px; }
 @media (max-width: 600px) {

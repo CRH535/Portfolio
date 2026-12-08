@@ -5,6 +5,7 @@ import { createHeroAnimation } from './heroAnimation';
 import TechText from './components/TechText';
 import ScrollCue from './components/ScrollCue';
 import HeroContactLinks from './components/HeroContactLinks';
+import { readThemeColor } from './theme';
 
 gsap.registerPlugin(useGSAP);
 
@@ -18,6 +19,10 @@ export const heroContent = {
 
 export function Hero() {
   const root = useRef(null);
+  const textColor = readThemeColor('text');
+  const mutedColor = readThemeColor('text-muted');
+  const accentColor = readThemeColor('primary');
+  const titleColors = [textColor, mutedColor, readThemeColor('title-shade')];
 
   useGSAP(() => {
     const animation = createHeroAnimation(root.current);
@@ -43,9 +48,9 @@ export function Hero() {
               text={heroContent.title}
               fontWeight={900}
               letterSpacing={-0.055}
-              color="#f1f3f6"
-              accentColor="#73e5d5"
-              gradientColors={['#f1f3f6', '#c8cdd4', '#626d7d']}
+              color={textColor}
+              accentColor={accentColor}
+              gradientColors={titleColors}
               matchText
               ariaHidden
               intro="none"
@@ -62,13 +67,13 @@ export function Hero() {
           <strong className="hero__tagline-word">
             <span className="hero__tagline-label">{heroContent.taglineLead}</span>
             <TechText text={heroContent.taglineLead} fontWeight={700} letterSpacing={0}
-              color="#f1f3f6" accentColor="#73e5d5" matchText ariaHidden
+              color={textColor} accentColor={accentColor} matchText ariaHidden
               intro="none" sweep={false} draggable={false} clickKick={false} labels={false} specks={8} />
           </strong>{' '}
           <em className="hero__tagline-word">
             <span className="hero__tagline-label">{heroContent.taglineRole}</span>
             <TechText text={heroContent.taglineRole} fontWeight={300} fontStyle="italic" letterSpacing={0}
-              color="#c8cdd4" accentColor="#73e5d5" matchText ariaHidden
+              color={mutedColor} accentColor={accentColor} matchText ariaHidden
               intro="none" sweep={false} draggable={false} clickKick={false} labels={false} specks={8} />
           </em>
         </p>

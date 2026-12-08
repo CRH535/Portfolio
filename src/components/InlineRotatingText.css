@@ -3,11 +3,10 @@
   position: relative;
   max-width: 100%;
   padding: 1px 8px;
-  border: 1px solid #60d6a780;
+  border: 1px solid var(--color-control-border);
   border-radius: 8px;
-  background: linear-gradient(180deg, #183d32, #10281f);
-  box-shadow: inset 0 1px 0 #c9ffe51a, 0 0 12px #49cb8c0d;
-  color: #edfff5;
+  background: var(--color-primary-tint);
+  color: var(--color-primary-hover);
   font-size: inherit;
   font-weight: 700;
   line-height: 1.5;

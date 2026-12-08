@@ -28,7 +28,7 @@ export default function InlineRotatingText({ texts, accessibleText, label }) {
       <span className="inline-rotate__visual" aria-hidden="true">
         <RotatingText texts={texts} effect="drop" splitBy="words" staggerDuration={0.04}
           staggerFrom="first" rotationInterval={1600} auto={visible && tabVisible}
-          highlight highlightColor="#15362c"
+          highlight highlightColor="var(--color-primary-tint)"
           mainClassName="inline-rotate__text" />
       </span>
     </>}

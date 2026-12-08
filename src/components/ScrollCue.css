@@ -11,8 +11,8 @@
   text-decoration: none;
   transition: color 0.4s ease;
 }
-@media (hover: hover) and (pointer: fine) {
-  .scroll-cue:hover { animation: scroll-cue-flash 2s ease-in-out infinite; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .scroll-cue:hover:not(:active) { animation: scroll-cue-flash 2s ease-in-out infinite; }
 }
 .scroll-cue::before {
   content: '';
@@ -34,12 +34,14 @@
   box-shadow: 0 0 12px currentColor, inset 0 0 10px currentColor;
 }
 .scroll-cue svg {
+  color: var(--color-accent, #fbbf24);
   filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 12px currentColor);
 }
 @keyframes scroll-cue-flash {
   0%, 100% { color: #73e5d5; }
   50% { color: #ffffff; }
 }
+.scroll-cue:active { color: var(--color-primary-active); }
 @media (max-width: 600px), (max-height: 700px) {
   .scroll-cue { width: 100px; height: 100px; bottom: 12px; right: 32px; }
   .scroll-cue .circular-text { width: 100px !important; height: 100px !important; font-size: 18px !important; }
