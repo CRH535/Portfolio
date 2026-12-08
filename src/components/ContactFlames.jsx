@@ -27,7 +27,6 @@ export default function ContactFlames() {
     if (!paint) return;
     let width = 0, height = 0, columns = 0, rows = 0;
     let heat, next, raf = 0, last = 0, lastRender = 0, time = 0, visible = false, alive = true, contextLost = false;
-    const compact = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)');
     let plumes = [], drafts = [], bed;
     let pointer = null;
     const bursts = [];
@@ -104,12 +103,7 @@ export default function ContactFlames() {
         vec4 ink=texture2D(atlas,(vec2(glyph*12.,shade*16.)+local+.5)/atlasSize);
         float alpha=ink.a*min(1.,heat*1.95)*smoothstep(.025,.12,heat);
         vec2 coord=p/cell/grid;
-        vec2 reach=vec2(3.25,2.5)/grid;
-        float blurHeat=texture2D(field,coord).r*.32;
-        blurHeat+=texture2D(field,coord+vec2(reach.x,0.)).r*.17;
-        blurHeat+=texture2D(field,coord-vec2(reach.x,0.)).r*.17;
-        blurHeat+=texture2D(field,coord+vec2(0.,reach.y)).r*.17;
-        blurHeat+=texture2D(field,coord-vec2(0.,reach.y)).r*.17;
+        float blurHeat=texture2D(field,coord).g;
         blurHeat=min(1.,blurHeat+.8*exp(-(size.y-p.y)/61.));
         vec3 light=mix(vec3(.02,.47,.35),vec3(.7,1.,.94),pow(blurHeat,2.))*pow(blurHeat,1.55)*glowStrength*1.27;
         float lane=floor(p.x/34.);
@@ -170,9 +164,9 @@ export default function ContactFlames() {
         const left = Math.floor(x / 9);
         return mix(draftPoints[left], draftPoints[left + 1], (x % 9) / 9);
       });
-      heatPixels = new Uint8Array(heat.length);
+      heatPixels = new Uint8Array(heat.length * 4);
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,heatTexture);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,columns,rows,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,heatPixels);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,columns,rows,0,gl.RGBA,gl.UNSIGNED_BYTE,heatPixels);
       gl.uniform2f(uniforms.size,width,height);gl.uniform2f(uniforms.grid,columns,rows);
       updateBed();
       for (let y = 0; y < rows; y++) {
@@ -227,16 +221,42 @@ export default function ContactFlames() {
 
     function draw() {
       if (!heat || gl.isContextLost()) return;
-      for (let i=0;i<heat.length;i++) heatPixels[i]=Math.min(255,Math.max(0,Math.round(heat[i]/s.fuel*255)));
+      for (let i = 0; i < heat.length; i++) {
+        heatPixels[i * 4] = Math.min(255, Math.max(0, Math.round(heat[i] / s.fuel * 255)));
+      }
+      // Cache the bloom on the small heat grid instead of sampling its neighbours
+      // separately for every screen pixel. The green channel carries the blur.
+      for (let y = 0; y < rows; y++) {
+        const row = y * columns;
+        const above2 = Math.max(0, y - 2) * columns;
+        const above3 = Math.max(0, y - 3) * columns;
+        const below2 = Math.min(rows - 1, y + 2) * columns;
+        const below3 = Math.min(rows - 1, y + 3) * columns;
+        for (let x = 0; x < columns; x++) {
+          const index = (row + x) * 4;
+          const horizontal = (
+            heatPixels[(row + Math.max(0, x - 3)) * 4] +
+            heatPixels[(row + Math.min(columns - 1, x + 3)) * 4]
+          ) * 0.75 + (
+            heatPixels[(row + Math.max(0, x - 4)) * 4] +
+            heatPixels[(row + Math.min(columns - 1, x + 4)) * 4]
+          ) * 0.25;
+          const vertical = (
+            heatPixels[(above2 + x) * 4] + heatPixels[(above3 + x) * 4] +
+            heatPixels[(below2 + x) * 4] + heatPixels[(below3 + x) * 4]
+          ) * 0.5;
+          heatPixels[index + 1] = Math.round(heatPixels[index] * 0.32 + (horizontal + vertical) * 0.17);
+        }
+      }
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,heatTexture);
-      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,columns,rows,gl.LUMINANCE,gl.UNSIGNED_BYTE,heatPixels);
+      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,columns,rows,gl.RGBA,gl.UNSIGNED_BYTE,heatPixels);
       gl.uniform1f(uniforms.time,time);
       gl.drawArrays(gl.TRIANGLES,0,6);
     }
 
     function tick(now) {
       raf = 0;
-      const interval = 1000 / (compact.matches ? 30 : 45);
+      const interval = 1000 / 60;
       const elapsed = now - lastRender;
       if (lastRender && elapsed < interval) {
         raf = requestAnimationFrame(tick);
