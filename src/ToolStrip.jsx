@@ -25,8 +25,8 @@ export function ToolStrip() {
     <section className="tool-strip" aria-labelledby="tool-strip-title">
       <h3 id="tool-strip-title">FERRAMENTAS DO DIA A DIA</h3>
       <LogoLoop logos={logos} logoHeight={30} speed={50} gap={42}
-        magnify={0.8 / 3} muted={0.7} scaleOnHover={false} step={false} pauseOnHover scrollBoost={0.25}
-        labels="hover" ariaLabel="Tecnologias e ferramentas" />
+        magnify={0.8 / 3} muted={0} scaleOnHover={false} step={false} pauseOnHover scrollBoost={0.25}
+        labels="none" ariaLabel="Tecnologias e ferramentas" />
     </section>
   );
 }

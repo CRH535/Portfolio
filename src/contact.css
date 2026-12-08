@@ -3,6 +3,7 @@
   position: relative;
   color: #f1f5f4;
   background: #111516;
+  overflow: clip;
 }
 .contact__stage {
   position: relative;
@@ -39,25 +40,38 @@
 }
 .contact__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 8vw, 120px);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 64px);
   margin-top: clamp(40px, 5vw, 72px);
-  align-items: start;
+  align-items: stretch;
 }
+.contact__message-shell { --message-padding-inline: 32px; }
 .contact__message {
-  padding: 20px 24px;
-  border-left: 1px solid #73e5d561;
+  height: 100%;
+  padding: 28px var(--message-padding-inline);
+  border: 1px solid #73e5d533;
   background: #111516db;
 }
-.contact__message p { max-width: 410px; margin: 0 0 24px; color: #c2ceca; font-size: 17px; line-height: 1.7; }
-.contact__signature { color: #73e5d5; font-size: 22px; letter-spacing: -.025em; }
-.contact__channels { display: grid; gap: 10px; }
+.contact__message p { margin: 0; color: #c2ceca; font-size: 20px; line-height: 1.7; }
+.contact__particles { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; z-index: 0; }
+.contact__message > p, .contact__message > .contact__whatsapp, .contact__channel > span { position: relative; z-index: 2; }
+.contact__whatsapp.venom-button {
+  justify-content: flex-start;
+  width: calc(100% + 2 * var(--message-padding-inline));
+  margin: 4px calc(-1 * var(--message-padding-inline)) 0;
+  padding-inline: var(--message-padding-inline);
+}
+.contact__whatsapp .venom-button__link { max-width: 100%; }
+.contact__message .contact__response-note { color: #9db9ae; font-size: 15px; line-height: 1.5; }
+.contact__channels { display: grid; grid-auto-rows: 1fr; gap: 12px; }
 .contact__channel {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  min-height: 58px;
+  min-height: 88px;
   padding: 14px 20px;
   border: 1px solid #a7c8bd29;
   border-radius: 12px;
@@ -66,7 +80,7 @@
   font-size: 15px;
   text-decoration: none;
 }
-.contact__channel-detail { display: flex; gap: 16px; color: #9db9ae; font: 12px/1.5 ui-monospace, monospace; }
+.contact__channel-detail { display: flex; gap: 16px; color: #9db9ae; font: 14px/1.5 ui-monospace, monospace; }
 .contact__channel-label { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .contact__channel-label svg { width: 21px; height: 21px; flex-shrink: 0; color: #73e5d5; }
 @media (max-width: 420px) {
@@ -95,6 +109,7 @@
 .contact__footer-nav a:hover { color: #73e5d5; }
 .contact__footer-divider { width: 1px; height: 12px; background: #ffffff24; }
 @media (max-width: 900px) {
+  .contact__body { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .contact__footer { flex-direction: column; align-items: flex-start; gap: 10px; }
   .contact__footer-nav { column-gap: 20px; }
 }
@@ -104,11 +119,16 @@
   .contact .contact__eyebrow { margin-bottom: 24px; }
   .contact h2 { font-size: clamp(36px, 8vw, 52px); line-height: 1.1; }
   .contact__body { grid-template-columns: 1fr; gap: 20px; margin-top: 28px; }
-  .contact__message { padding: 12px 16px; }
-  .contact__message p { margin-bottom: 16px; font-size: 16px; line-height: 1.65; }
-  .contact__channel { flex-wrap: wrap; gap: 6px; padding: 14px 16px; font-size: 16px; }
+  .contact__message-shell { --message-padding-inline: 20px; }
+  .contact__message { padding-block: 24px; }
+  .contact__message p { font-size: 18px; line-height: 1.65; }
+  .contact__channel { flex-wrap: wrap; gap: 6px; min-height: 74px; padding: 14px 16px; font-size: 16px; }
   .contact__channel-detail { width: 100%; padding-left: 33px; font-size: 14px; overflow-wrap: anywhere; }
   .contact__footer { gap: 12px; font-size: 13px; }
   .contact__footer-nav { gap: 0 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .contact__link { transition: none; } }
+@media (hover: none) and (pointer: coarse) {
+  .contact__link { border-color: #73e5d550; background: #17332bed; }
+  .contact__message { border-color: #73e5d56b; }
+}

@@ -41,8 +41,8 @@ const aboutCards = [
     id: 'story',
     rowSpan: 2,
     content: <article className="about__story" aria-labelledby="about-story-title">
-      <h3 id="about-story-title" className="cursor-target" data-cursor-label="Minha história"><span data-cursor-bounds>Minha história</span></h3>
-      <p>Sou Chris Heverton, formado em <InlineRotatingText texts={['Agropecuária', 'Tecnologia da Informação']} accessibleText="Agropecuária e Tecnologia da Informação" label="Formação" />, com estudos voltados à inteligência artificial e ao desenvolvimento web.</p>
+      <h3 id="about-story-title" className="cursor-target" data-cursor-label="Sobre mim"><span data-cursor-bounds>Sobre mim</span></h3>
+      <p>Sou formado em <InlineRotatingText texts={['Agropecuária', 'Tecnologia da Informação']} accessibleText="Agropecuária e Tecnologia da Informação" label="Formação" />, com estudos voltados à inteligência artificial e ao<br />desenvolvimento web.</p>
       <p>Há alguns anos desenvolvo o BoviTrack, um sistema de gestão pecuária já utilizável e em evolução. Meu objetivo é unir tecnologia e conhecimento do campo para criar soluções que facilitem o manejo e a produção animal.</p>
       </article>,
   },

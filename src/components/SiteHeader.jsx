@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './SiteHeader.css';
 
-const sections = [{ id: 'home', label: 'HOME' }, { id: 'about', label: 'ABOUT' }, { id: 'projects', label: 'PROJECTS' }, { id: 'contact', label: 'CONTACT' }];
+const sections = [{ id: 'home', label: 'HOME' }, { id: 'about', label: 'ABOUT' }, { id: 'skills', label: 'SERVICE' }, { id: 'projects', label: 'PROJECTS' }, { id: 'contact', label: 'CONTACT' }];
 
 export default function SiteHeader({ name }) {
   const [ready, setReady] = useState(false);

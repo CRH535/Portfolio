@@ -8,7 +8,7 @@ const RAIN_BLOOM_STRENGTH = 2;
 const RAIN_CONTENT_DIMMING = 0.38;
 
 // Independent Canvas 2D implementation. No React Bits Pro source is used.
-function createRain(canvas, root, reducedMotion) {
+function createRain(canvas, root, reducedMotion, portrait) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return { resize() {}, sync() {}, dispose() {} };
   // Bloom is composited once per frame from a smaller, blurred rain buffer.
@@ -19,6 +19,9 @@ function createRain(canvas, root, reducedMotion) {
   const haloCtx = halo.getContext('2d');
   const contentMask = document.createElement('canvas');
   const maskCtx = contentMask.getContext('2d');
+  const portraitMask = document.createElement('canvas');
+  const portraitMaskCtx = portraitMask.getContext('2d');
+  let portraitOutline = null;
   let maskCheckedAt = -Infinity;
   let maskKey = '';
   let width = 0;
@@ -91,6 +94,36 @@ function createRain(canvas, root, reducedMotion) {
     ctx.restore();
   }
 
+  function fadeNearPortrait() {
+    const outline = portrait?.outline;
+    if (!portraitMaskCtx || !portrait?.ready || !outline) return;
+    if (outline !== portraitOutline) {
+      portraitOutline = outline;
+      const scale = portraitMask.width / width;
+      portraitMaskCtx.setTransform(1, 0, 0, 1, 0, 0);
+      portraitMaskCtx.clearRect(0, 0, portraitMask.width, portraitMask.height);
+      portraitMaskCtx.setTransform(scale, 0, 0, scale, 0, 0);
+      portraitMaskCtx.fillStyle = '#000';
+      portraitMaskCtx.strokeStyle = '#000';
+      portraitMaskCtx.lineJoin = 'round';
+      // Cache a narrow feather outside the silhouette, with a fully clear
+      // safety margin just before the rain reaches the portrait pixels.
+      portraitMaskCtx.filter = `blur(${8 * scale}px)`;
+      portraitMaskCtx.lineWidth = 16;
+      portraitMaskCtx.fill(outline);
+      portraitMaskCtx.stroke(outline);
+      portraitMaskCtx.filter = 'none';
+      portraitMaskCtx.lineWidth = 8;
+      portraitMaskCtx.fill(outline);
+      portraitMaskCtx.stroke(outline);
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.globalAlpha = portrait.rainOcclusion;
+    ctx.drawImage(portraitMask, 0, 0, width, height);
+    ctx.restore();
+  }
+
   function draw(delta = 0) {
     ctx.clearRect(0, 0, width, height);
     ctx.font = '12px "Courier New", monospace';
@@ -134,6 +167,7 @@ function createRain(canvas, root, reducedMotion) {
     }
     // Attenuate both glyphs and their light, with soft cached edges around content.
     dimBehindContent();
+    fadeNearPortrait();
   }
 
   function resize() {
@@ -152,6 +186,9 @@ function createRain(canvas, root, reducedMotion) {
     halo.height = bloom.height;
     contentMask.width = bloom.width;
     contentMask.height = bloom.height;
+    portraitMask.width = bloom.width;
+    portraitMask.height = bloom.height;
+    portraitOutline = null;
     maskKey = '';
     maskCheckedAt = -Infinity;
     const baseSpacing = mobile ? 26 : 20;
@@ -258,8 +295,8 @@ export function createHeroAnimation(root) {
     rain?.sync();
   }
   try {
-    rain = createRain(rainCanvas, root, motion);
     portrait = createHeroPortrait(root.querySelector('.hero__portrait'));
+    rain = createRain(rainCanvas, root, motion, portrait);
     if (motion.matches) finish();
     else {
       root.dataset.introState = 'playing';

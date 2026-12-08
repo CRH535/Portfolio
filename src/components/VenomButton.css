@@ -1,0 +1,41 @@
+.venom-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border-radius: 18px;
+  font-family: inherit;
+}
+.venom-button__canvas {
+  position: absolute;
+  top: calc(-1 * var(--venom-drawing-margin));
+  left: calc(-1 * var(--venom-drawing-margin));
+  width: calc(100% + 2 * var(--venom-drawing-margin));
+  height: calc(100% + 2 * var(--venom-drawing-margin));
+  pointer-events: none;
+}
+.venom-button__link {
+  position: relative;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: calc(100% - 24px);
+  min-height: 64px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 999px;
+  color: #0d2420;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  text-decoration: none;
+}
+.venom-button__link svg { width: 23px; height: 23px; flex-shrink: 0; }
+.venom-button__link:focus-visible { outline: 2px solid #73e5d5; outline-offset: 5px; }
+@media (max-width: 700px) {
+  .venom-button__link { gap: 10px; padding: 12px 16px; font-size: 15px; }
+}

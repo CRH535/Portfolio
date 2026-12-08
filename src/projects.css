@@ -100,3 +100,6 @@
 @media (prefers-reduced-motion: reduce) {
   .projects__bento .magic-bento__cell { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+@media (hover: none) and (pointer: coarse) {
+  .projects { overflow: clip; }
+}

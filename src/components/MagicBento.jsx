@@ -2,6 +2,7 @@
 // React Bits Magic Bento, David Haz. See MagicBento.LICENSE.md.
 // Local: demo artwork omitted; custom biography cards and live reduced motion.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useTouchOnly } from '../useTouchOnly';
 import './MagicBento.css';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -143,6 +144,7 @@ const MagicBento = ({
   const cardRefs = useRef([]);
   const starRefs = useRef([]);
   const engineRef = useRef(null);
+  const touchOnly = useTouchOnly();
   const [cols, setCols] = useState(Math.max(1, Math.round(columns)));
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -331,7 +333,8 @@ const MagicBento = ({
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
-      if (dirty) measure();
+      const layoutChanged = dirty;
+      if (layoutChanged) measure();
       const s = settingsRef.current;
       const cards = cardRefs.current;
       let busy = false;
@@ -377,11 +380,11 @@ const MagicBento = ({
         const rect = rects[index];
         if (!card || !rect) return;
         const state = stateFor(index);
-        const lx = light.x - rect.left;
-        const ly = light.y - rect.top;
+        const lx = touchOnly ? rect.width * 0.5 : light.x - rect.left;
+        const ly = touchOnly ? rect.height * 0.35 : light.y - rect.top;
         const px = pointer.x - rect.left;
         const py = pointer.y - rect.top;
-        const inside = pointer.inside && entered && px >= 0 && py >= 0 && px <= rect.width && py <= rect.height;
+        const inside = !touchOnly && pointer.inside && entered && px >= 0 && py >= 0 && px <= rect.width && py <= rect.height;
 
         if (inside !== state.active) {
           state.active = inside;
@@ -394,7 +397,7 @@ const MagicBento = ({
           } else delete card.dataset.active;
         }
 
-        const hotTarget = inside && s.enableSpotlight ? 1 : 0;
+        const hotTarget = s.enableSpotlight ? (touchOnly ? 0.75 : Number(inside)) : 0;
         state.hot += (hotTarget - state.hot) * (1 - Math.exp(-dt / (hotTarget > state.hot ? 0.14 : 0.32)));
         if (Math.abs(hotTarget - state.hot) < 0.002) state.hot = hotTarget;
         else busy = true;
@@ -439,7 +442,7 @@ const MagicBento = ({
 
         write(card, state, '--mb-x', `${lx.toFixed(1)}px`);
         write(card, state, '--mb-y', `${ly.toFixed(1)}px`);
-        write(card, state, '--mb-near', (s.enableBorderGlow ? light.near : 0).toFixed(3));
+        write(card, state, '--mb-near', (s.enableBorderGlow ? (touchOnly ? 0.75 : light.near) : 0).toFixed(3));
         write(card, state, '--mb-hot', state.hot.toFixed(3));
         write(card, state, '--mb-rx', `${state.rx.toFixed(3)}deg`);
         write(card, state, '--mb-ry', `${state.ry.toFixed(3)}deg`);
@@ -452,7 +455,14 @@ const MagicBento = ({
         write(card, state, '--mb-wa', waveAlpha.toFixed(3));
 
         if (s.enableStars && starRefs.current[index]) {
-          const starTarget = inside && motion ? 1 : 0;
+          if (touchOnly && !motion) {
+            state.stars = 0.85;
+            if (layoutChanged || !state.drawn) drawStars(index, rect, state, lx, ly, 0, 0);
+            state.drawn = true;
+            return;
+          }
+          const inView = rect.bottom > 0 && rect.top < window.innerHeight;
+          const starTarget = motion ? (touchOnly ? (inView ? 0.85 : 0) : Number(inside)) : 0;
           state.stars += (starTarget - state.stars) * (1 - Math.exp(-dt / (starTarget ? 0.3 : 0.5)));
           if (state.stars < 0.004 && !starTarget) state.stars = 0;
           if (state.stars > 0 || starTarget) {
@@ -653,7 +663,7 @@ const MagicBento = ({
       root.removeEventListener('keydown', onKeyDown);
       engineRef.current = null;
     };
-  }, [disableAnimations, reducedMotion]);
+  }, [disableAnimations, reducedMotion, touchOnly]);
 
   useIsomorphicLayoutEffect(() => {
     engineRef.current?.sync();
