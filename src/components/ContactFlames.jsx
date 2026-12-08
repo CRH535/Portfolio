@@ -26,7 +26,8 @@ export default function ContactFlames() {
     const paint = atlas.getContext('2d');
     if (!paint) return;
     let width = 0, height = 0, columns = 0, rows = 0;
-    let heat, next, raf = 0, last = 0, time = 0, visible = false, alive = true, contextLost = false;
+    let heat, next, raf = 0, last = 0, lastRender = 0, time = 0, visible = false, alive = true, contextLost = false;
+    const compact = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)');
     let plumes = [], drafts = [], bed;
     let pointer = null;
     const bursts = [];
@@ -235,13 +236,20 @@ export default function ContactFlames() {
 
     function tick(now) {
       raf = 0;
+      const interval = 1000 / (compact.matches ? 30 : 45);
+      const elapsed = now - lastRender;
+      if (lastRender && elapsed < interval - 0.5) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+      lastRender = now - elapsed % interval;
       const dt = last ? Math.min((now - last) / 1000, 0.04) : 1 / 60;
       last = now; time += dt * s.speed;
       simulate(dt); draw();
       raf = requestAnimationFrame(tick);
     }
     function sync() {
-      cancelAnimationFrame(raf); raf = 0; last = 0;
+      cancelAnimationFrame(raf); raf = 0; last = 0; lastRender = 0;
       if (contextLost) { canvas.dataset.state = 'unavailable'; return; }
       const active = alive && visible && !document.hidden && !motion.matches;
       canvas.dataset.state = active ? 'running' : 'static';
