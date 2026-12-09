@@ -1,4 +1,4 @@
-# Chris — primeira tela do portfólio
+# Chris Heverton — portfólio
 
 React + Vite, Canvas 2D, GSAP e `@gsap/react`.
 
@@ -32,16 +32,19 @@ Para desfazer uma atualização publicada, reverta o commit e envie para `main`.
 
 ## Primeira tela
 
-- Chris pequeno no canto superior esquerdo e PORTFOLIO em destaque na parte inferior, com degradê do branco suave ao cinza esverdeado.
-- Textos editáveis no objeto `heroContent` de `src/Hero.jsx`. Ao alterar o nome, atualize também `index.html`.
-- Entrada de 2,8 segundos: pixels dispersos formam Chris, depois PORTFOLIO, e dão lugar ao texto. Todos os pixels têm destino nas letras.
-- Os destinos são amostrados da silhueta do texto em canvas auxiliar, usando fonte, espaçamento e posição do HTML. O loop da intro termina ao concluir ou desmontar.
-- Tech Text transforma as letras em contornos ao passar o cursor, mantendo o layout. O título não possui ação de clique.
-- Movimento reduzido mostra o estado final estático. Se Canvas não estiver disponível, o texto HTML permanece visível. Redimensionar durante a intro leva ao estado final.
+Em `src/Hero.jsx`, o retrato em partículas ocupa o centro e o letreiro PORTFOLIO fica na base. Os botões da abertura levam ao contato e o indicador circular leva às soluções. O endereço de orçamento no WhatsApp fica em `src/siteContent.js`.
+
+Em `src/heroIntro.js`, a sequência coordena a gota, o impacto, a formação do nome, as duas decodificações e a entrada do retrato. O efeito de tinta fica em `src/heroInk.js`. Os textos reais deslizam até as posições medidas no layout. Na entrada pela página inicial, a rolagem e a navegação ficam disponíveis depois da sequência. Movimento reduzido e links diretos para outras seções abrem a página imediatamente. Em caso de falha, alteração nas dimensões da abertura ou tempo limite, o site exibe a composição final e libera a navegação.
+
+## Projetos e imagens
+
+As três imagens em `public/projects/bovitrack-*.webp` mostram o painel, a gestão de animais e os lotes. As capturas vieram da auditoria visual local do BoviTrack, em `outputs/ui-audit/after/1366x768`, gerada por `visual-audit.spec.js` com a base descartável de testes. Foram recortadas para a mesma proporção e convertidas para WebP.
+
+Os arquivos `*-logo.webp` mostram os modelos do próprio portfólio e servem como imagens estáticas enquanto o 3D carrega ou quando ele fica indisponível.
 
 ## Fundo
 
-A chuva é original em Canvas 2D. São duas trilhas independentes por coluna, com velocidades próprias e início acima da tela. Apenas a ponta verde-clara muda de símbolo e desce. As dez letras esmeralda anteriores mantêm posição e símbolo, com remoção da mais antiga ao escrever outra.
+A chuva é original em Canvas 2D. São duas trilhas independentes por coluna, com velocidades próprias e início acima da tela. A ponta branca desce e muda de símbolo com brilho e bloom. As dez letras verdes anteriores mantêm posição e símbolo, com remoção da mais antiga ao escrever outra.
 
 A densidade horizontal usa o multiplicador 1,5× (base: 20 px no desktop e 26 px no celular). O brilho é composto em buffers de 50% da resolução no desktop e 40% no celular. Uma máscara atenua a chuva atrás dos textos e controles. A chuva pausa fora da seção ou com a aba oculta.
 

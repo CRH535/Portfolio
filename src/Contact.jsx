@@ -6,6 +6,7 @@ import { VenomButton } from './components/VenomButton';
 import { useTouchOnly } from './useTouchOnly';
 import CardParticles from './components/CardParticles';
 import { readThemeColor } from './theme';
+import { quoteLabel, quoteUrl, sections } from './siteContent';
 
 const githubUrl = 'https://github.com/CRH535';
 const email = 'chrisheverton@gmail.com';
@@ -28,8 +29,8 @@ export function Contact() {
       <div className="contact__stage">
         <ContactFlames />
         <p className="section-label contact__eyebrow">CONTATO</p>
-        <h2 id="contact-title" className="cursor-target" data-cursor-label="O próximo passo da sua ideia pode começar aqui.">
-          <span data-cursor-bounds>O próximo passo da sua ideia pode <em>começar aqui.</em></span>
+        <h2 id="contact-title" className="cursor-target">
+          <span data-cursor-bounds>Conte o que você precisa <em>organizar no seu negócio</em></span>
         </h2>
         <div className="contact__body">
           <div className="contact__message-shell" data-electric-active={electricActive}
@@ -41,15 +42,14 @@ export function Contact() {
               borderRadius={24} offset={0} cursorRadius={90}
               active={electricActive} interactive={false} intro>
               <CardParticles />
-              <p>Quer desenvolver um site, criar um sistema ou melhorar um projeto existente? Envie uma mensagem e vamos conversar sobre a solução que você precisa.</p>
-              <VenomButton className="contact__whatsapp" href="https://wa.me/5534996665968"
-                ariaLabel="Vamos conversar pelo WhatsApp (abre em nova aba)" describedBy="contact-response-note"
+              <p>Na primeira conversa, me conte como você acompanha pedidos, organiza tarefas ou reúne as informações do dia a dia.</p>
+              <VenomButton className="contact__whatsapp" href={quoteUrl}
+                ariaLabel={`${quoteLabel} (abre em nova aba)`}
                 cursor="native" height={144} sense={200} reach={135} release={175} strands={5}
                 label={<>
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11.9 11.9 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6A12 12 0 0 0 24 12c0-3.2-1.2-6.2-3.5-8.5ZM12 22a10 10 0 0 1-5.1-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A10 10 0 1 1 12 22Zm5.5-7.5c-.3-.1-1.8-.9-2.1-1s-.5-.1-.7.2-.8 1-1 1.1-.3.2-.6 0a8.2 8.2 0 0 1-2.5-1.5 9.3 9.3 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.5s1.1 2.9 1.3 3.1c.1.2 2.1 3.3 5.1 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2.1-1.4s.3-1.3.2-1.4-.3-.2-.6-.4Z" /></svg>
-                <span>Vamos conversar pelo WhatsApp</span>
+                <span>{quoteLabel}</span>
                 </>} />
-              <p id="contact-response-note" className="contact__response-note">Pelo WhatsApp, a resposta é mais rápida.</p>
             </ElectricBorder>
           </div>
           <div className="contact__channels" aria-label="Canais de contato">
@@ -78,14 +78,10 @@ export function Contact() {
         </div>
       </div>
       <footer className="contact__footer">
-        <p>© {new Date().getFullYear()} Chris Heverton. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} Chris Heverton</p>
         <nav className="contact__footer-nav" aria-label="Navegação do rodapé">
-          <a href="#home">Home</a>
-          <a href="#about">About</a>
-          <a href="#skills">Service</a>
-          <a href="#projects">Projects</a>
+          {sections.map(({ id, label }) => <a key={id} href={`#${id}`}>{label}</a>)}
           <span className="contact__footer-divider" aria-hidden="true" />
-          <a href="#contact">Contact</a>
           <a href={githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
         </nav>
       </footer>

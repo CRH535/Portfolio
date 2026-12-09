@@ -487,7 +487,7 @@ const ModelViewer = ({
   return (
     <div ref={containerRef} className={className} style={{ position: 'relative', width, height, ...style }}>
       <Canvas
-        fallback={<span className="project-logo__status">Visualização 3D indisponível neste navegador.</span>}
+        fallback={null}
         frameloop="demand"
         dpr={[1, 2]}
         camera={{ fov: FOV, position: [0, 0, 6], near: 0.01, far: 100 }}
