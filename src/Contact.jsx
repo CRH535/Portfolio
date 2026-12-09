@@ -30,7 +30,7 @@ export function Contact() {
         <ContactFlames />
         <p className="section-label contact__eyebrow">CONTATO</p>
         <h2 id="contact-title" className="cursor-target">
-          <span data-cursor-bounds>Conte o que você precisa <em>organizar na sua loja</em></span>
+          <span data-cursor-bounds>Conte o que você precisa <em>organizar no seu negócio</em></span>
         </h2>
         <div className="contact__body">
           <div className="contact__message-shell" data-electric-active={electricActive}
@@ -42,7 +42,7 @@ export function Contact() {
               borderRadius={24} offset={0} cursorRadius={90}
               active={electricActive} interactive={false} intro>
               <CardParticles />
-              <p>Na primeira conversa, você pode me contar como recebe pedidos, atualiza o catálogo ou controla o estoque hoje.</p>
+              <p>Na primeira conversa, me conte como você acompanha pedidos, organiza tarefas ou reúne as informações do dia a dia.</p>
               <VenomButton className="contact__whatsapp" href={quoteUrl}
                 ariaLabel={`${quoteLabel} (abre em nova aba)`}
                 cursor="native" height={144} sense={200} reach={135} release={175} strands={5}

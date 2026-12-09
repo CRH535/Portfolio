@@ -14,6 +14,7 @@ createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <SiteCursor />
     <SiteHeader />
+    <div id="intro-status" role="status" />
     <main id="conteudo" tabIndex={-1}>
       <Hero />
       <Solutions />

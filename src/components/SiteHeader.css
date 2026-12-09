@@ -37,4 +37,9 @@
   .site-header__nav { justify-content: space-between; gap: 6px; }
   .site-header__link { font-size: 12px; }
 }
+@media (max-width: 350px) {
+  .site-header__nav { gap: 4px; }
+  .site-header__link { font-size: 11px; }
+  .site-header__link:focus-visible { outline-offset: 1px; }
+}
 @media (prefers-reduced-motion: reduce) { .site-header__link, .site-header__link::after { transition: none; } }

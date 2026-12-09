@@ -8,5 +8,5 @@ export const sections = [
 ];
 
 export const quoteLabel = 'Pedir orçamento pelo WhatsApp';
-const quoteMessage = 'Oi, Chris! Tenho uma loja e quero conversar sobre um sistema para…';
+const quoteMessage = 'Oi, Chris! Tenho um negócio e quero conversar sobre um sistema para…';
 export const quoteUrl = `https://wa.me/5534996665968?text=${encodeURIComponent(quoteMessage)}`;

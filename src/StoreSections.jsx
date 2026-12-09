@@ -1,33 +1,49 @@
+import CardParticles from './components/CardParticles';
+import InlineRotatingText from './components/InlineRotatingText';
+import { quoteLabel, quoteUrl } from './siteContent';
 import './store-sections.css';
+
+const serviceTopics = ['pedidos', 'produtos', 'processos'];
 
 const solutions = [
   {
-    title: 'Pedidos sem planilhas espalhadas',
-    description: 'Quando os pedidos ficam em mensagens e planilhas diferentes, é fácil perder o que ainda falta entregar. Posso criar um painel para reunir os pedidos e acompanhar o status de cada um.',
+    title: 'Sistema de pedidos',
+    description: 'Reúna os pedidos em um só lugar e veja o que chegou, o que está em andamento e o que já foi entregue.',
+    icon: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" /></>,
   },
   {
-    title: 'Catálogo fácil de atualizar',
-    description: 'Se mudar um preço exige refazer a lista toda, posso criar um catálogo com fotos e informações que você atualiza em um só lugar e compartilha por link.',
+    title: 'Catálogo online',
+    description: 'Mostre fotos, preços e detalhes dos produtos em um só link, sem precisar enviar cada imagem por mensagem.',
+    icon: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /></>,
   },
   {
-    title: 'Gestão para acompanhar a rotina da loja',
-    description: 'Quando o dia termina e ainda é preciso juntar várias anotações, posso criar um painel para consultar o estoque, as pendências e o movimento da loja.',
+    title: 'Sistema de gestão',
+    description: 'Organize a rotina da equipe em um painel onde todos podem consultar tarefas, responsáveis e pendências.',
+    icon: <><circle cx="12" cy="8.5" r="4" /><path d="M4.5 21v-2.5a7.5 7.5 0 0 1 15 0V21" /></>,
   },
 ];
 
 const steps = [
-  { title: 'Entendo a rotina do seu negócio', description: 'Conversamos sobre como sua loja funciona hoje e o que você mais precisa organizar.' },
-  { title: 'Envio uma proposta com escopo e prazo', description: 'A proposta descreve as funções do sistema, as etapas e o prazo para você avaliar antes de decidir.' },
-  { title: 'Entrego o sistema e oriento sua equipe', description: 'Na entrega, mostro como usar o sistema nas tarefas que fazem parte do dia a dia da loja.' },
+  { title: 'Você me conta o que precisa', description: 'Conversamos sobre a rotina do seu negócio e definimos o que o sistema precisa resolver.' },
+  { title: 'Eu preparo a proposta', description: 'Você recebe uma proposta com o que será entregue, o prazo e o valor.' },
+  { title: 'Desenvolvimento e entrega', description: 'Você acompanha o progresso e testa o sistema antes da entrega.' },
 ];
 
 export function Solutions() {
   return (
-    <section id="solutions" className="store-section" aria-labelledby="solutions-title">
-      <h2 id="solutions-title" className="store-section__title">O que posso fazer pela sua loja</h2>
+    <section id="solutions" className="store-section store-section--services" aria-labelledby="solutions-title">
+      <p className="section-label" aria-hidden="true">SERVIÇOS</p>
+      <h2 id="solutions-title" className="store-section__title">
+        Soluções para organizar seus{' '}
+        <InlineRotatingText texts={serviceTopics} accessibleText="pedidos, produtos e processos" label="Pedidos, produtos e processos" />
+      </h2>
       <div className="store-section__grid">
-        {solutions.map(({ title, description }) => (
+        {solutions.map(({ title, description, icon }) => (
           <article className="store-section__card" key={title}>
+            <CardParticles />
+            <span className="store-section__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
+            </span>
             <h3>{title}</h3>
             <p>{description}</p>
           </article>
@@ -40,15 +56,28 @@ export function Solutions() {
 export function Process() {
   return (
     <section id="process" className="store-section store-section--process" aria-labelledby="process-title">
-      <h2 id="process-title" className="store-section__title">Como funciona a contratação</h2>
-      <ol className="store-section__grid store-section__steps">
-        {steps.map(({ title, description }) => (
-          <li className="store-section__card" key={title}>
-            <h3>{title}</h3>
-            <p>{description}</p>
-          </li>
-        ))}
-      </ol>
+      <header>
+        <p className="section-label" aria-hidden="true">CONTRATAÇÃO</p>
+        <h2 id="process-title" className="store-section__title">Como funciona <em>a contratação</em></h2>
+      </header>
+      <div className="store-section__process-content">
+        <ol className="store-section__steps" role="list">
+          {steps.map(({ title, description }, index) => (
+            <li className="store-section__card" key={title}>
+              <CardParticles />
+              <span className="store-section__step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <a className="store-section__quote" href={quoteUrl} target="_blank" rel="noopener noreferrer">
+          {quoteLabel}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg>
+        </a>
+      </div>
     </section>
   );
 }

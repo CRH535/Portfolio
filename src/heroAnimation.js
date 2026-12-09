@@ -7,6 +7,7 @@ const RAIN_OPACITY = 1;
 const RAIN_DENSITY_MULTIPLIER = 1.5;
 const RAIN_BLOOM_STRENGTH = 2;
 const RAIN_CONTENT_DIMMING = 0.82;
+const INTRO_TIMEOUT_MS = 10_000;
 
 // Independent Canvas 2D implementation. No React Bits Pro source is used.
 function createRain(canvas, root, reducedMotion, portrait) {
@@ -239,6 +240,24 @@ function createRain(canvas, root, reducedMotion, portrait) {
 
 let introHasRun = false;
 
+function lockPageForIntro(root) {
+  const page = document.documentElement;
+  const regions = [document.querySelector('.site-header'), root.closest('main')]
+    .filter(region => region && !region.inert);
+  const status = document.getElementById('intro-status');
+  regions.forEach(region => { region.inert = true; });
+  page.toggleAttribute('data-intro-scrollbar', page.clientWidth < window.innerWidth);
+  page.dataset.introLocked = 'true';
+  if (status) status.textContent = 'Animação de abertura em andamento.';
+
+  return () => {
+    delete page.dataset.introLocked;
+    page.removeAttribute('data-intro-scrollbar');
+    regions.forEach(region => { region.inert = false; });
+    if (status) status.textContent = '';
+  };
+}
+
 export function createHeroAnimation(root, content) {
   const rainCanvas = root.querySelector('.hero__rain');
   const title = root.querySelector('.hero__title');
@@ -246,18 +265,16 @@ export function createHeroAnimation(root, content) {
   const ink = root.querySelector('.hero__ink');
   const copy = root.querySelector('.hero-intro__text');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const viewport = window.visualViewport;
-  const interruptions = ['pointerdown', 'keydown', 'focusin', 'wheel'];
-  let timeline, rain, rainReveal, portrait;
-  let introViewport;
+  let timeline, rain, rainReveal, portrait, unlockPage;
   let startFrame = 0;
+  let introTimeout = 0;
   let disposed = false;
   let finished = false;
 
-  function removeIntroListeners() {
-    interruptions.forEach(event => window.removeEventListener(event, finish, true));
-    window.removeEventListener('scroll', onScroll);
-    viewport?.removeEventListener('resize', onViewportResize);
+  function releaseIntro() {
+    clearTimeout(introTimeout);
+    unlockPage?.();
+    unlockPage = undefined;
   }
 
   function finish() {
@@ -266,7 +283,7 @@ export function createHeroAnimation(root, content) {
     introHasRun = true;
     cancelAnimationFrame(startFrame);
     timeline?.kill();
-    removeIntroListeners();
+    releaseIntro();
     ink.hidden = true;
     copy.hidden = true;
     root.dataset.introState = 'complete';
@@ -276,14 +293,6 @@ export function createHeroAnimation(root, content) {
     rain?.sync();
     if (motion.matches) gsap.set(rainCanvas, { opacity: RAIN_OPACITY });
     else rainReveal = gsap.to(rainCanvas, { opacity: RAIN_OPACITY, duration: .85, ease: 'sine.out' });
-  }
-
-  function onScroll() {
-    if (window.scrollY > 1) finish();
-  }
-
-  function onViewportResize() {
-    if (viewport.width !== introViewport.width || viewport.height !== introViewport.height) finish();
   }
 
   function onMotionChange() {
@@ -306,8 +315,8 @@ export function createHeroAnimation(root, content) {
       gsap.set(title, { opacity: 0 });
       gsap.set(rainCanvas, { opacity: 0 });
       rain?.sync();
-      interruptions.forEach(event => window.addEventListener(event, finish, { capture: true, passive: true }));
-      window.addEventListener('scroll', onScroll, { passive: true });
+      unlockPage = lockPageForIntro(root);
+      introTimeout = window.setTimeout(finish, INTRO_TIMEOUT_MS);
 
       // Wait one frame so React's development remount cannot start a second timeline.
       startFrame = requestAnimationFrame(() => {
@@ -315,13 +324,7 @@ export function createHeroAnimation(root, content) {
         introHasRun = true;
         try {
           timeline = createHeroIntro(root, content, portrait, finish);
-          if (!timeline) {
-            finish();
-          } else if (viewport) {
-            // Mobile browsers can dispatch an initial resize as the viewport settles.
-            introViewport = { width: viewport.width, height: viewport.height };
-            viewport.addEventListener('resize', onViewportResize);
-          }
+          if (!timeline) finish();
         } catch (error) {
           console.warn('Intro unavailable; HTML content preserved.', error);
           finish();
@@ -335,6 +338,8 @@ export function createHeroAnimation(root, content) {
 
   motion.addEventListener('change', onMotionChange);
   let previous = root.getBoundingClientRect();
+  // The browser toolbar can resize the visual viewport while the hero stays put.
+  // Finish early only if the layout used to position the effects actually changes.
   const resizeObserver = new ResizeObserver(() => {
     const rect = root.getBoundingClientRect();
     if (Math.abs(rect.width - previous.width) <= 1 && Math.abs(rect.height - previous.height) <= 1) return;
@@ -351,7 +356,7 @@ export function createHeroAnimation(root, content) {
       cancelAnimationFrame(startFrame);
       timeline?.kill();
       rainReveal?.kill();
-      removeIntroListeners();
+      releaseIntro();
       ink.hidden = true;
       copy.hidden = true;
       rain?.dispose();

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import MagicBento from './components/MagicBento';
 import { ProjectLogo } from './ProjectLogo';
 import InlineRotatingText from './components/InlineRotatingText';
@@ -14,6 +15,19 @@ const bovitrackScreens = [
 ];
 
 function BoviTrackScreens() {
+  const [selected, setSelected] = useState(null);
+  const dialog = useRef(null);
+  const trigger = useRef(null);
+
+  useLayoutEffect(() => {
+    if (selected && !dialog.current.open) dialog.current.showModal();
+  }, [selected]);
+
+  function closePreview() {
+    setSelected(null);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
   return (
     <div className="project-gallery">
       <div className="project-gallery__heading">
@@ -21,17 +35,32 @@ function BoviTrackScreens() {
         <p>Telas do sistema com dados fictícios. Selecione uma imagem para ampliar.</p>
       </div>
       <div className="project-gallery__list">
-        {bovitrackScreens.map(({ file, title, alt }) => {
+        {bovitrackScreens.map(screen => {
+          const { file, title, alt } = screen;
           const src = `${asset}projects/bovitrack-${file}.webp`;
           return (
-            <a className="project-gallery__image" key={file} href={src} target="_blank" rel="noopener noreferrer"
-              aria-label={`Ampliar ${title.toLowerCase()} (abre em nova aba)`}>
+            <button type="button" className="project-gallery__image" key={file} aria-haspopup="dialog"
+              aria-label={`Ampliar ${title.toLowerCase()}`}
+              onClick={event => {
+                trigger.current = event.currentTarget;
+                setSelected({ ...screen, src });
+              }}>
               <img src={src} width="1366" height="820" loading="lazy" alt={alt} />
-              <span>{title} <span aria-hidden="true">↗</span></span>
-            </a>
+              <span>{title} <span aria-hidden="true">+</span></span>
+            </button>
           );
         })}
       </div>
+      <dialog className="project-gallery__dialog" ref={dialog} aria-labelledby="project-gallery-title"
+        onClose={closePreview} onClick={event => {
+          if (event.target === event.currentTarget) dialog.current.close();
+        }}>
+        <div className="project-gallery__dialog-header">
+          <h4 id="project-gallery-title">{selected?.title}</h4>
+          <button type="button" className="project-gallery__close" onClick={() => dialog.current.close()}>Fechar</button>
+        </div>
+        {selected && <img className="project-gallery__full-image" src={selected.src} alt={selected.alt} />}
+      </dialog>
     </div>
   );
 }
@@ -57,6 +86,7 @@ const projects = [{
       <p className="project-card__eyebrow">Projeto em equipe</p>
       <h3 id="lg-vagas-title" className="cursor-target" data-cursor-label="LG Vagas"><span data-cursor-bounds>LG Vagas <span>· Empregos e serviços</span></span></h3>
       <p>Participei do desenvolvimento de uma plataforma que conecta candidatos, empresas e prestadores de serviços. O projeto reúne publicação de vagas, candidaturas, currículos e anúncios de serviços.</p>
+      <p className="project-card__status">Em desenvolvimento</p>
       <p className="project-card__tech">Tecnologias <InlineRotatingText texts={['C#', 'ASP.NET Core', 'JavaScript', 'PostgreSQL', 'Supabase']} accessibleText="C#, ASP.NET Core, JavaScript, PostgreSQL e Supabase" label="Tecnologias do LG Vagas" /></p>
       <ProjectActions name="LG Vagas" githubUrl="https://github.com/CRH535/LG_Vagas" />
     </div>
@@ -66,7 +96,7 @@ const projects = [{
 export function Projects() {
   return (
     <section id="projects" className="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title" className="store-section__title">Projetos</h2>
+      <h2 id="projects-title" className="section-label">PROJETOS</h2>
       <div className="projects__list">
         {projects.map(project => <ProjectCardFrame key={project.id}>
           <MagicBento className="projects__bento" items={[project]} columns={1}
