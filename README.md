@@ -32,9 +32,9 @@ Para desfazer uma atualização publicada, reverta o commit e envie para `main`.
 
 ## Primeira tela
 
-A oferta, o botão de orçamento e o link para os projetos ficam em `src/Hero.jsx` e `src/components/HeroContactLinks.jsx`. A navegação e o endereço do WhatsApp são compartilhados com o rodapé e a seção de contato por `src/siteContent.js`.
+Em `src/Hero.jsx`, o retrato em partículas ocupa o centro e o letreiro PORTFOLIO fica na base. Os botões da abertura levam ao contato e o indicador circular leva às soluções. O endereço de orçamento no WhatsApp fica em `src/siteContent.js`.
 
-O retrato em partículas e o letreiro PORTFÓLIO formam a área decorativa. A animação roda independentemente dos textos e links. A preferência por movimento reduzido exibe o retrato estático.
+A preferência por movimento reduzido exibe a composição estática. Teclado e rolagem antecipam o fim da introdução.
 
 ## Projetos e imagens
 
@@ -44,7 +44,7 @@ Os arquivos `*-logo.webp` mostram os modelos do próprio portfólio e servem com
 
 ## Fundo
 
-A chuva é original em Canvas 2D. São duas trilhas independentes por coluna, com velocidades próprias e início acima da tela. Apenas a ponta verde-clara muda de símbolo e desce. As dez letras esmeralda anteriores mantêm posição e símbolo, com remoção da mais antiga ao escrever outra.
+A chuva é original em Canvas 2D. São duas trilhas independentes por coluna, com velocidades próprias e início acima da tela. A ponta branca desce e muda de símbolo com brilho e bloom. As dez letras verdes anteriores mantêm posição e símbolo, com remoção da mais antiga ao escrever outra.
 
 A densidade horizontal usa o multiplicador 1,5× (base: 20 px no desktop e 26 px no celular). O brilho é composto em buffers de 50% da resolução no desktop e 40% no celular. Uma máscara atenua a chuva atrás dos textos e controles. A chuva pausa fora da seção ou com a aba oculta.
 

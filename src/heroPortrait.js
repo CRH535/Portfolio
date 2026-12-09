@@ -212,10 +212,13 @@ export function createHeroPortrait(canvas) {
     const cropHeight = image.naturalHeight * 0.966;
     const aspect = cropWidth / cropHeight;
     const mobile = width <= 600;
-    const portraitHeight = Math.min(height * 1.23, width * .92 / aspect);
+    const mobileBottom = height - Math.max(108, height * 0.17);
+    const portraitHeight = mobile
+      ? Math.min(mobileBottom - Math.max(76, height * 0.13), width * 1.08 / aspect)
+      : Math.min(height * 1.15, width * 0.94 / aspect);
     const portraitWidth = portraitHeight * aspect;
     const left = (width - portraitWidth) / 2;
-    const top = height * .08;
+    const top = mobile ? mobileBottom - portraitHeight : Math.max(height * 0.14, height * 0.92 - portraitHeight);
     // Keep the grid and its gaps on physical pixels to avoid periodic dark seams.
     const pitch = Math.max(2, Math.round((mobile ? 2.5 : Math.max(3.3, portraitHeight / 215)) * 0.8 * dpr)) / dpr;
     const columns = Math.ceil(portraitWidth / pitch);

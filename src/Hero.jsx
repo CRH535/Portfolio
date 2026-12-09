@@ -9,9 +9,20 @@ import { readThemeColor } from './theme';
 
 gsap.registerPlugin(useGSAP);
 
+// Edite os textos da abertura e da seção aqui.
+export const heroContent = {
+  name: 'Chris',
+  title: 'PORTFOLIO',
+  taglineLead: 'React and Ai',
+  taglineRole: 'developer',
+};
+
 export function Hero() {
   const root = useRef(null);
-  const titleColors = ['text', 'text-muted', 'title-shade'].map(name => readThemeColor(name));
+  const textColor = readThemeColor('text');
+  const mutedColor = readThemeColor('text-muted');
+  const accentColor = readThemeColor('primary');
+  const titleColors = [textColor, mutedColor, readThemeColor('title-shade')];
 
   useGSAP(() => {
     const animation = createHeroAnimation(root.current);
@@ -21,30 +32,55 @@ export function Hero() {
   return (
     <section id="home" ref={root} className="hero" aria-labelledby="hero-title">
       <canvas className="hero__rain" aria-hidden="true" />
-      <div className="hero__inner">
-        <div className="hero__content">
-          <h1 id="hero-title">Crio sistemas web sob medida <em>para lojas e pequenos negócios</em></h1>
-          <p className="hero__lead">Organize pedidos, apresente seu catálogo e acompanhe a rotina da sua loja em um sistema fácil de usar.</p>
-          <HeroContactLinks />
+      <canvas className="hero__portrait" role="img" aria-label="Retrato de Chris Heverton em partículas" />
+      <div className="hero-intro" aria-hidden="true">
+        <div className="hero-intro__word hero-intro__name">
+          {[...heroContent.name].map((letter, i) => <span key={i}>{letter}</span>)}
         </div>
+        <div className="hero-intro__rod" />
+      </div>
 
-        <div className="hero__visual">
-          <canvas className="hero__portrait" role="img" aria-label="Retrato de Chris Heverton em partículas" />
-          <div className="hero-intro" aria-hidden="true">
-            <div className="hero-intro__name">
-              {[...'Chris'].map(letter => <span key={letter}>{letter}</span>)}
-            </div>
-            <div className="hero-intro__rod" />
-          </div>
-          <div className="hero__wordmark cursor-target" aria-hidden="true" data-cursor-label="Portfólio">
-            <span className="hero__wordmark-label">PORTFÓLIO</span>
-            <TechText text="PORTFÓLIO" fontWeight={900} letterSpacing={-0.04}
-              color={titleColors[0]} accentColor={readThemeColor('primary')} gradientColors={titleColors}
-              matchText ariaHidden intro="none" sweep={false} draggable={false}
-              clickKick={false} labels={false} specks={8} />
-          </div>
+      <div className="hero__content">
+        <h1 id="hero-title" className="hero__title" data-pixel-text data-metallic-text aria-label={heroContent.title}>
+          <span className="hero__title-wordmark cursor-target" data-cursor-label={heroContent.title}>
+            <span className="hero__title-label">{heroContent.title}</span>
+            <TechText
+              text={heroContent.title}
+              fontWeight={900}
+              letterSpacing={-0.055}
+              color={textColor}
+              accentColor={accentColor}
+              gradientColors={titleColors}
+              matchText
+              ariaHidden
+              intro="none"
+              sweep={false}
+              draggable={false}
+              clickKick={false}
+              labels={false}
+              specks={8}
+            />
+          </span>
+        </h1>
+        <div className="hero__meta">
+        <p className="hero__tagline cursor-target" data-cursor-label={`${heroContent.taglineLead} ${heroContent.taglineRole}`}>
+          <strong className="hero__tagline-word">
+            <span className="hero__tagline-label">{heroContent.taglineLead}</span>
+            <TechText text={heroContent.taglineLead} fontWeight={700} letterSpacing={0}
+              color={textColor} accentColor={accentColor} matchText ariaHidden
+              intro="none" sweep={false} draggable={false} clickKick={false} labels={false} specks={8} />
+          </strong>{' '}
+          <em className="hero__tagline-word">
+            <span className="hero__tagline-label">{heroContent.taglineRole}</span>
+            <TechText text={heroContent.taglineRole} fontWeight={300} fontStyle="italic" letterSpacing={0}
+              color={mutedColor} accentColor={accentColor} matchText ariaHidden
+              intro="none" sweep={false} draggable={false} clickKick={false} labels={false} specks={8} />
+          </em>
+        </p>
+        <HeroContactLinks />
         </div>
       </div>
+
       <ScrollCue />
     </section>
   );
