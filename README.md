@@ -34,7 +34,7 @@ Para desfazer uma atualização publicada, reverta o commit e envie para `main`.
 
 Em `src/Hero.jsx`, o retrato em partículas ocupa o centro e o letreiro PORTFOLIO fica na base. Os botões da abertura levam ao contato e o indicador circular leva às soluções. O endereço de orçamento no WhatsApp fica em `src/siteContent.js`.
 
-A preferência por movimento reduzido exibe a composição estática. Teclado e rolagem antecipam o fim da introdução.
+Em `src/heroIntro.js`, a sequência coordena a gota, o impacto, a formação do nome, as duas decodificações e a entrada do retrato. O efeito de tinta fica em `src/heroInk.js`. Os textos reais deslizam até as posições medidas no layout. Movimento reduzido exibe a composição estática. Interação ou redimensionamento antecipam o fim da introdução.
 
 ## Projetos e imagens
 

@@ -11,10 +11,10 @@ gsap.registerPlugin(useGSAP);
 
 // Edite os textos da abertura e da seção aqui.
 export const heroContent = {
-  name: 'Chris',
+  name: 'Chris Heverton',
   title: 'PORTFOLIO',
-  taglineLead: 'React and Ai',
-  taglineRole: 'developer',
+  taglineLead: 'React and AI',
+  taglineRole: 'Developer',
 };
 
 export function Hero() {
@@ -25,7 +25,7 @@ export function Hero() {
   const titleColors = [textColor, mutedColor, readThemeColor('title-shade')];
 
   useGSAP(() => {
-    const animation = createHeroAnimation(root.current);
+    const animation = createHeroAnimation(root.current, heroContent);
     return () => animation.dispose();
   }, { scope: root });
 
@@ -33,11 +33,9 @@ export function Hero() {
     <section id="home" ref={root} className="hero" aria-labelledby="hero-title">
       <canvas className="hero__rain" aria-hidden="true" />
       <canvas className="hero__portrait" role="img" aria-label="Retrato de Chris Heverton em partículas" />
-      <div className="hero-intro" aria-hidden="true">
-        <div className="hero-intro__word hero-intro__name">
-          {[...heroContent.name].map((letter, i) => <span key={i}>{letter}</span>)}
-        </div>
-        <div className="hero-intro__rod" />
+      <canvas className="hero__ink" aria-hidden="true" hidden />
+      <div className="hero-intro__text" aria-hidden="true" hidden>
+        <strong />{' '}<em />
       </div>
 
       <div className="hero__content">

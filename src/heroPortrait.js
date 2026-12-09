@@ -36,7 +36,7 @@ function findBackground(pixels, columns, rows) {
   return background;
 }
 
-export function createHeroPortrait(canvas) {
+export function createHeroPortrait(canvas, onError) {
   const context = canvas?.getContext('2d');
   if (!context) return null;
 
@@ -288,6 +288,7 @@ export function createHeroPortrait(canvas) {
   }
 
   image.onload = resize;
+  image.onerror = onError;
   image.src = portraitUrl;
 
   return {
@@ -299,6 +300,7 @@ export function createHeroPortrait(canvas) {
     dispose() {
       disposed = true;
       image.onload = null;
+      image.onerror = null;
       cancelAnimationFrame(frame);
       observer.disconnect();
       root?.removeEventListener('pointermove', move);
