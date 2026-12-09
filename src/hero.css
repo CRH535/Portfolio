@@ -157,7 +157,7 @@ html[data-intro-locked] body { overflow-y: hidden; overscroll-behavior-y: none; 
   .hero::before { height: clamp(285px, 49svh, 420px); }
   .hero__content {
     top: auto;
-    bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     max-width: 92%;
     transform: translateX(-50%);
     text-align: center;
@@ -166,11 +166,11 @@ html[data-intro-locked] body { overflow-y: hidden; overscroll-behavior-y: none; 
   .hero__tagline { text-align: center; }
   .hero__meta { align-items: center; gap: 12px; margin-top: 8px; }
   .hero > .scroll-cue {
-    left: 50%;
-    right: auto;
+    left: auto;
+    right: 16px;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%) scale(.66);
-    transform-origin: bottom center;
+    transform: scale(.55);
+    transform-origin: bottom right;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import portraitUrl from './assets/chris-portrait.webp';
+import portraitUrl from './assets/chris-portrait-serious.webp';
 
 function findBackground(pixels, columns, rows) {
   const size = columns * rows;
@@ -218,7 +218,7 @@ export function createHeroPortrait(canvas, onError) {
       : Math.min(height * 1.15, width * 0.94 / aspect);
     const portraitWidth = portraitHeight * aspect;
     const left = (width - portraitWidth) / 2;
-    const top = mobile ? mobileBottom - portraitHeight : Math.max(height * 0.14, height * 0.92 - portraitHeight);
+    const top = mobile ? mobileBottom - portraitHeight + 125 : Math.max(height * 0.14, height * 0.92 - portraitHeight);
     // Keep the grid and its gaps on physical pixels to avoid periodic dark seams.
     const pitch = Math.max(2, Math.round((mobile ? 2.5 : Math.max(3.3, portraitHeight / 215)) * 0.8 * dpr)) / dpr;
     const columns = Math.ceil(portraitWidth / pitch);
