@@ -59,7 +59,6 @@
   padding-inline: var(--message-padding-inline);
 }
 .contact__whatsapp .venom-button__link { max-width: 100%; }
-.contact__message .contact__response-note { color: var(--color-text-muted); font-size: 15px; line-height: 1.5; }
 .contact__channels { display: grid; grid-auto-rows: 1fr; gap: 12px; }
 .contact__channel {
   position: relative;

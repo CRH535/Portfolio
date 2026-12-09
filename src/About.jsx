@@ -2,6 +2,7 @@ import './about.css';
 import DecryptedText from './components/DecryptedText';
 import MagicBento from './components/MagicBento';
 import { ToolStrip } from './ToolStrip';
+import { Skills } from './Skills';
 import InlineRotatingText from './components/InlineRotatingText';
 import { readThemeColor } from './theme';
 
@@ -43,7 +44,7 @@ const aboutCards = [
     rowSpan: 2,
     content: <article className="about__story" aria-labelledby="about-story-title">
       <h3 id="about-story-title" className="cursor-target" data-cursor-label="Sobre mim"><span data-cursor-bounds>Sobre mim</span></h3>
-      <p>Sou formado em <InlineRotatingText texts={['Agropecuária', 'Tecnologia da Informação']} accessibleText="Agropecuária e Tecnologia da Informação" label="Formação" />, com estudos voltados à inteligência artificial e ao<br />desenvolvimento web.</p>
+      <p>Sou formado em <InlineRotatingText texts={['Agropecuária', 'Tecnologia da Informação']} accessibleText="Agropecuária e Tecnologia da Informação" label="Formação" />, com estudos voltados à inteligência artificial e ao desenvolvimento web.</p>
       <p>Há alguns anos desenvolvo o BoviTrack, um sistema de gestão pecuária já utilizável e em evolução. Meu objetivo é unir tecnologia e conhecimento do campo para criar soluções que facilitem o manejo e a produção animal.</p>
       </article>,
   },
@@ -53,7 +54,7 @@ export function About() {
   return (
     <section id="about" className="about" aria-labelledby="about-title">
       <header className="about__header">
-        <h2 id="about-title" className="section-label cursor-target" data-cursor-label="ABOUT ME"><span data-cursor-bounds>ABOUT ME</span></h2>
+        <h2 id="about-title" className="section-label cursor-target" data-cursor-label="Sobre"><span data-cursor-bounds>SOBRE</span></h2>
       </header>
       <MagicBento className="about__bento" items={aboutCards} columns={2}
         rowHeight={205} gap={12} radius={20} glowColor={readThemeColor('primary')}
@@ -61,6 +62,7 @@ export function About() {
         enableBorderGlow enableSpotlight enableStars enableTilt
         enableMagnetism={false} clickEffect intro />
       <ToolStrip />
+      <Skills />
     </section>
   );
 }

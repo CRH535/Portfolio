@@ -38,14 +38,14 @@ export function Skills() {
   const [openSkill, setOpenSkill] = useState(null);
 
   return <section id="skills" className="skills" aria-labelledby="skills-title">
-    <h2 id="skills-title" className="section-label cursor-target" data-cursor-label="O QUE EU SEI FAZER">
-      <span data-cursor-bounds>O QUE EU SEI FAZER</span>
-    </h2>
+    <h3 id="skills-title" className="section-label cursor-target" data-cursor-label="Competências técnicas">
+      <span data-cursor-bounds>COMPETÊNCIAS TÉCNICAS</span>
+    </h3>
     <div className="skills__list">
       {skills.map(skill => {
         const expanded = openSkill === skill.id;
         return <article key={skill.id} className="skills__item" data-expanded={expanded}>
-          <h3>
+          <h4>
             <button id={`skill-${skill.id}`} type="button" className="skills__trigger"
               aria-expanded={expanded} aria-controls={`skill-panel-${skill.id}`}
               data-cursor-label={skill.title}
@@ -53,7 +53,7 @@ export function Skills() {
               <span>{skill.title}</span>
               <span className="skills__indicator" aria-hidden="true" />
             </button>
-          </h3>
+          </h4>
           <div id={`skill-panel-${skill.id}`} className="skills__panel" role="region"
             aria-labelledby={`skill-${skill.id}`} aria-hidden={!expanded} inert={!expanded}>
             <div className="skills__panel-inner">

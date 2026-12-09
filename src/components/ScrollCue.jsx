@@ -5,7 +5,7 @@ import './ScrollCue.css';
 export default function ScrollCue() {
   const press = useRef(null);
   return (
-    <a className="scroll-cue cursor-target" href="#about" aria-label="Desça para o About Me"
+    <a className="scroll-cue cursor-target" href="#solutions" aria-label="Desça para ver as soluções"
       data-cursor-label="DESÇA"
       onPointerDownCapture={event => { press.current = { x: event.clientX, y: event.clientY }; }}
       onClick={event => {
@@ -14,7 +14,7 @@ export default function ScrollCue() {
           return;
         }
         event.preventDefault();
-        document.getElementById('about')?.scrollIntoView({
+        document.getElementById('solutions')?.scrollIntoView({
           behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
         });
       }}>

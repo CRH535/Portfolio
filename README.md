@@ -1,4 +1,4 @@
-# Chris — primeira tela do portfólio
+# Chris Heverton — portfólio
 
 React + Vite, Canvas 2D, GSAP e `@gsap/react`.
 
@@ -32,12 +32,15 @@ Para desfazer uma atualização publicada, reverta o commit e envie para `main`.
 
 ## Primeira tela
 
-- Chris pequeno no canto superior esquerdo e PORTFOLIO em destaque na parte inferior, com degradê do branco suave ao cinza esverdeado.
-- Textos editáveis no objeto `heroContent` de `src/Hero.jsx`. Ao alterar o nome, atualize também `index.html`.
-- Entrada de 2,8 segundos: pixels dispersos formam Chris, depois PORTFOLIO, e dão lugar ao texto. Todos os pixels têm destino nas letras.
-- Os destinos são amostrados da silhueta do texto em canvas auxiliar, usando fonte, espaçamento e posição do HTML. O loop da intro termina ao concluir ou desmontar.
-- Tech Text transforma as letras em contornos ao passar o cursor, mantendo o layout. O título não possui ação de clique.
-- Movimento reduzido mostra o estado final estático. Se Canvas não estiver disponível, o texto HTML permanece visível. Redimensionar durante a intro leva ao estado final.
+A oferta, o botão de orçamento e o link para os projetos ficam em `src/Hero.jsx` e `src/components/HeroContactLinks.jsx`. A navegação e o endereço do WhatsApp são compartilhados com o rodapé e a seção de contato por `src/siteContent.js`.
+
+O retrato em partículas e o letreiro PORTFÓLIO formam a área decorativa. A animação roda independentemente dos textos e links. A preferência por movimento reduzido exibe o retrato estático.
+
+## Projetos e imagens
+
+As três imagens em `public/projects/bovitrack-*.webp` mostram o painel, a gestão de animais e os lotes. As capturas vieram da auditoria visual local do BoviTrack, em `outputs/ui-audit/after/1366x768`, gerada por `visual-audit.spec.js` com a base descartável de testes. Foram recortadas para a mesma proporção e convertidas para WebP.
+
+Os arquivos `*-logo.webp` mostram os modelos do próprio portfólio e servem como imagens estáticas enquanto o 3D carrega ou quando ele fica indisponível.
 
 ## Fundo
 
