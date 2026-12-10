@@ -49,7 +49,7 @@ export function createHeroPortrait(canvas, onError) {
   let particles = [];
   let width = 0;
   let height = 0;
-  let outline = null;
+
   const settled = document.createElement('canvas');
   const settledContext = settled.getContext('2d');
   if (!settledContext) return null;
@@ -228,26 +228,6 @@ export function createHeroPortrait(canvas, onError) {
     sampleContext.drawImage(image, image.naturalWidth * 0.17, 0, cropWidth, cropHeight, 0, 0, columns, rows);
     const { data } = sampleContext.getImageData(0, 0, columns, rows);
     const background = findBackground(data, columns, rows);
-    const edges = [];
-    for (let row = 0; row < rows; row++) {
-      let first = 0;
-      let last = columns - 1;
-      while (first < columns && background[row * columns + first]) first++;
-      if (first === columns) continue;
-      while (last > first && background[row * columns + last]) last--;
-      edges.push({ left: left + first * pitch, right: left + (last + 1) * pitch, y: top + row * pitch });
-    }
-    // Use the same foreground samples as the pixels to trace the actual silhouette.
-    outline = new Path2D();
-    edges.forEach((edge, index) => {
-      if (index === 0) outline.moveTo(edge.left, edge.y);
-      else outline.lineTo(edge.left, edge.y);
-    });
-    for (let index = edges.length - 1; index >= 0; index--) {
-      const edge = edges[index];
-      outline.lineTo(edge.right, edge.y + pitch);
-    }
-    outline.closePath();
     particles = [];
 
     for (let index = 0; index < background.length; index++) {
@@ -293,8 +273,6 @@ export function createHeroPortrait(canvas, onError) {
 
   return {
     get ready() { return particles.length > 0; },
-    get outline() { return outline; },
-    get rainOcclusion() { return (1 - scrollProgress) ** 1.2; },
     draw,
     resize,
     dispose() {

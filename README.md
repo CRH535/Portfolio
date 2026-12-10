@@ -7,7 +7,7 @@ npm install
 npm run dev
 ```
 
-Abra http://127.0.0.1:5173/. `npm run build` gera a versão de produção. `npm test` verifica a chuva e a rotação dos modelos com o runner nativo do Node.
+Abra http://127.0.0.1:5173/. `npm run build` gera a versão de produção. `npm test` verifica a rotação dos modelos com o runner nativo do Node.
 
 ## GitHub Pages
 
@@ -44,10 +44,6 @@ Os arquivos `*-logo.webp` mostram os modelos do próprio portfólio e servem com
 
 ## Fundo
 
-A chuva é original em Canvas 2D. São duas trilhas independentes por coluna, com velocidades próprias e início acima da tela. A ponta branca desce e muda de símbolo com brilho e bloom. As dez letras verdes anteriores mantêm posição e símbolo, com remoção da mais antiga ao escrever outra.
-
-A densidade horizontal usa o multiplicador 1,5× (base: 20 px no desktop e 26 px no celular). O brilho é composto em buffers de 50% da resolução no desktop e 40% no celular. Uma máscara atenua a chuva atrás dos textos e controles. A chuva pausa fora da seção ou com a aba oculta.
-
 As cores da interface ficam em `src/theme.css`. Canvas e WebGL leem os mesmos tokens pelo módulo `src/theme.js`.
 
 ## Tech Text
@@ -70,9 +66,9 @@ A grade hexagonal estacionária usa cache da malha, geometria e fases pré-calcu
 
 ## Validação
 
-- `npm test` verifica a estabilidade dos símbolos da chuva, o limite de dez letras por trilha, a mudança da ponta, o quadro estático, o reinício e a entrada da coluna, além da rotação dos modelos 3D.
+- npm test verifica a rotação dos modelos 3D.
 - `npm run build`: compilação de produção.
 - Roteiros locais e capturas em `output/playwright/`, ignorados pelo Git. Verificações visuais em Chromium desktop e celular emulado; não representam teste em aparelho físico.
 - `output/playwright/verify-target-cursor.cjs`: medidas, rotação, encaixe e padding, rótulos, cores, ausência de paralaxe, feedback de clique, Tech Text, restauração do cursor padrão e contexto móvel com toque.
 
-Referências de composição e ferramentas: [Hasibul Hasan](https://hasib.site/), [Terminal Rain](https://pro.reactbits.dev/docs/components/terminal-rain) e [GSAP / React](https://gsap.com/resources/React/).
+Referências de composição e ferramentas: [Hasibul Hasan](https://hasib.site/), [GSAP / React](https://gsap.com/resources/React/).

@@ -31,7 +31,6 @@ export function Hero() {
 
   return (
     <section id="home" ref={root} className="hero" aria-labelledby="hero-title">
-      <canvas className="hero__rain" aria-hidden="true" />
       <canvas className="hero__portrait" role="img" aria-label="Retrato de Chris Heverton em partículas" />
       <canvas className="hero__ink" aria-hidden="true" hidden />
       <div className="hero-intro__text" aria-hidden="true" hidden>

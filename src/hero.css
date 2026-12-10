@@ -54,7 +54,6 @@ html[data-intro-locked] body { overflow-y: hidden; overscroll-behavior-y: none; 
 }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero > canvas { clip-path: inset(0); }
-.hero__rain { z-index: -2; opacity: 1; }
 .hero__portrait { z-index: -1; opacity: 0.9; }
 .hero__ink { z-index: 3; }
 .hero > .scroll-cue { transition: opacity 0.45s ease, visibility 0.45s; }
