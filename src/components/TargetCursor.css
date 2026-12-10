@@ -37,3 +37,47 @@
   opacity: 0;
   will-change: transform, opacity;
 }
+.target-cursor[data-scroll-hint] .target-cursor__label { opacity: 0 !important; }
+.target-cursor__scroll {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 76px;
+  margin: -32px 0 0 -38px;
+  opacity: 0;
+  color: #dce2de;
+}
+.target-cursor__scroll-track {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 46px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+}
+.target-cursor__scroll-light {
+  position: absolute;
+  top: 5px;
+  height: 6px;
+  left: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 0 3px 1px #fff, 0 0 8px 2px rgb(255 255 255 / .8), 0 0 16px 5px rgb(220 226 222 / .45);
+}
+.target-cursor__scroll-track::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: .3;
+}
+.target-cursor__scroll-text { font: 700 10px/1 ui-monospace, monospace; letter-spacing: .16em; }

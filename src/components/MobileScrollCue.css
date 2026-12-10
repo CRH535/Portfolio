@@ -1,0 +1,23 @@
+.mobile-scroll-cue { display: none; }
+@media (max-width: 600px) {
+  .mobile-scroll-cue {
+    position: absolute;
+    z-index: 2;
+    right: 12px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 44px;
+    min-height: 54px;
+    color: #dce2de;
+    text-decoration: none;
+  }
+  .mobile-scroll-cue .target-cursor__scroll-track { width: 12px; height: 34px; border-radius: 6px; }
+  .mobile-scroll-cue .target-cursor__scroll-track::before { top: 4px; bottom: 4px; left: 4px; }
+  .mobile-scroll-cue .target-cursor__scroll-light { top: 4px; left: 4px; height: 4px; }
+  .mobile-scroll-cue .target-cursor__scroll-text { font-size: 8px; }
+  .hero[data-intro-state="playing"] .mobile-scroll-cue { visibility: hidden; }
+}

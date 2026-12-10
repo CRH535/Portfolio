@@ -1,9 +1,9 @@
 import { useRef } from 'react';
+import MobileScrollCue from './components/MobileScrollCue';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { createHeroAnimation } from './heroAnimation';
 import TechText from './components/TechText';
-import ScrollCue from './components/ScrollCue';
 import HeroContactLinks from './components/HeroContactLinks';
 import { readThemeColor } from './theme';
 
@@ -78,7 +78,7 @@ export function Hero() {
         </div>
       </div>
 
-      <ScrollCue />
+      <MobileScrollCue />
     </section>
   );
 }

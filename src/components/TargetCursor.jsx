@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import gsap from 'gsap';
 import './TargetCursor.css';
 
 const CORNER_ANGLES = [0, 90, 180, 270];
@@ -304,8 +305,47 @@ const TargetCursor = ({
       return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
     };
 
+    const scrollHint = root.querySelector('.target-cursor__scroll');
+    const light = root.querySelector('.target-cursor__scroll-light');
+    const cursorParts = [...cornerRefs.current, dotRef.current];
+    let hintDelay;
+    let hintAnimation;
+
+    function resetHint(schedule = false) {
+      hintDelay?.kill();
+      hintAnimation?.kill();
+      delete root.dataset.scrollHint;
+      gsap.set(cursorParts, { opacity: 1 });
+      gsap.set(scrollHint, { opacity: 0, scale: .45 });
+      if (schedule) hintDelay = gsap.delayedCall(.5, showHint);
+    }
+
+    function showHint() {
+      const hero = document.getElementById('home');
+      if (!pointer.inside || target || document.hidden || document.querySelector('dialog[open]')
+        || hero?.dataset.introState !== 'complete' || window.scrollY > 40) {
+        hintDelay = gsap.delayedCall(.5, showHint);
+        return;
+      }
+      root.dataset.scrollHint = 'true';
+      gsap.set(scrollHint, {
+        x: Math.min(innerWidth - 44, Math.max(44, pointer.x)),
+        y: Math.min(innerHeight - 64, Math.max(55, pointer.y)),
+      });
+      hintAnimation = gsap.timeline({ onComplete: () => resetHint(true) })
+        .to(cursorParts, { opacity: 0, duration: .25 })
+        .to(scrollHint, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(1.4)' }, '<')
+        .add(gsap.timeline({ repeat: 1, repeatDelay: 1.2 })
+          .set(light, { y: 0, opacity: 1 })
+          .to(light, { y: 28, duration: 1.1, ease: 'power1.inOut' })
+          .to(light, { opacity: 0, duration: .12 }))
+        .to(scrollHint, { opacity: 0, scale: .45, duration: .25 })
+        .to(cursorParts, { opacity: 1, duration: .25 }, '<');
+    }
+
     const onPointerMove = event => {
       if (event.pointerType && event.pointerType !== 'mouse') return;
+      resetHint(true);
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       const inside = insideScope(pointer.x, pointer.y, event.target);
@@ -319,6 +359,7 @@ const TargetCursor = ({
 
     const onPointerDown = event => {
       if (event.pointerType && event.pointerType !== 'mouse') return;
+      resetHint(true);
       pointer.pressed = true;
       wake();
     };
@@ -329,6 +370,7 @@ const TargetCursor = ({
     };
 
     const onLeave = () => {
+      resetHint();
       pointer.inside = false;
       pointer.pressed = false;
       lockOn(null);
@@ -337,6 +379,7 @@ const TargetCursor = ({
     };
 
     const onScroll = () => {
+      resetHint(true);
       if (!pointer.inside) return;
       lockOn(findTarget(pointer.x, pointer.y));
       wake();
@@ -350,6 +393,7 @@ const TargetCursor = ({
     window.addEventListener('blur', onLeave);
 
     return () => {
+      resetHint();
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       window.removeEventListener('pointermove', onPointerMove);
@@ -382,6 +426,10 @@ const TargetCursor = ({
       ))}
       <span ref={dotRef} className="target-cursor__dot" />
       <span ref={labelRef} className="target-cursor__label" />
+      <span className="target-cursor__scroll">
+        <span className="target-cursor__scroll-track"><span className="target-cursor__scroll-light" /></span>
+        <span className="target-cursor__scroll-text">SCROLL</span>
+      </span>
     </div>,
     host
   );
