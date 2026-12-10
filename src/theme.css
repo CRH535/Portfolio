@@ -1,18 +1,20 @@
 :root {
   color-scheme: dark;
-  --color-background: #090D0B;
-  --color-surface: #121B16;
-  --color-primary: #34D399;
-  --color-accent: #FBBF24;
-  --color-text: #F3F7F4;
-  --color-text-muted: #A7B5AC;
-  --color-border: #2A3A30;
+  --color-background: #0A0A0A;
+  --color-surface: #171717;
+  --color-primary: #70A5FF;
+  --color-accent: var(--color-primary);
+  --color-text: #F5F5F5;
+  --color-text-muted: #B3B3B3;
+  --color-border: #333333;
 
-  --color-primary-hover: #6EE7B7;
-  --color-primary-active: #2BB982;
-  --color-title-shade: #8DA296;
-  --color-primary-tint: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
-  --color-control-border: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
+  --color-primary-hover: #94BAFF;
+  --color-primary-active: #598BDE;
+  --color-title-shade: #929292;
+  --color-effect: #484848;
+  --color-effect-highlight: #747474;
+  --color-primary-tint: color-mix(in srgb, var(--color-text) 7%, var(--color-surface));
+  --color-control-border: #666666;
   --color-focus: var(--color-accent);
   --page-gutter: max(clamp(20px, 6vw, 96px), calc((100% - 1280px) / 2));
   --header-height: 72px;
@@ -23,6 +25,9 @@
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
+
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 
 :focus-visible {
   outline: 2px solid var(--color-focus);

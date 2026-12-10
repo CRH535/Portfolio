@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 // Nexus UI Venom Button, adapted for this portfolio's WhatsApp link and styles.
 // Source and usage terms are recorded in VenomButton.LICENSE.md.
@@ -36,7 +36,7 @@ const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
  * (tapered capsules), spikes and droplets, all joined with a smooth minimum so every join melts
  * into the next. The field also carries a "thickness" so each part is shaded with its own round
  * profile: a pillow for the pill, a tube for a strand. Normals come from that height, and the
- * colour is an emerald lacquer reflecting a simple studio: a softbox above, a window on the left,
+ * colour is a tinted lacquer reflecting a simple studio: a softbox above, a window on the left,
  * the pale floor below, plus two sharp glints.
  */
 const FRAG = `precision highp float;
@@ -259,13 +259,13 @@ export function VenomButton({
   useEffect(() => {
     const stage = stageRef.current!, btn = btnRef.current!;
     const glc = glRef.current!, fxc = fxRef.current!, hc = handRef.current!;
-    const green = readThemeColor('primary', stage);
-    const lightGreen = readThemeColor('primary-hover', stage);
-    const deepGreen = readThemeColor('primary-active', stage);
+    const accent = readThemeColor('primary', stage);
+    const accentHighlight = readThemeColor('primary-hover', stage);
+    const accentShade = readThemeColor('primary-active', stage);
     const text = readThemeColor('text', stage);
     const background = readThemeColor('background', stage);
-    const hairStroke = `rgba(${hexColorChannels(green).join(', ')}, 0.9)`;
-    const webStroke = `rgba(${hexColorChannels(deepGreen).join(', ')}, 0.6)`;
+    const hairStroke = `rgba(${hexColorChannels(accent).join(', ')}, 0.9)`;
+    const webStroke = `rgba(${hexColorChannels(accentShade).join(', ')}, 0.6)`;
     const fx = fxc.getContext("2d"), hx = hc.getContext("2d");
     if (!fx || !hx) {
       setFallback(true);
@@ -324,7 +324,7 @@ export function VenomButton({
     glc.addEventListener("webglcontextlost", onContextLost);
     gl.useProgram(prog);
     for (const n of ["uRes", "uDpr", "uPill", "uPts", "uCount", "uSpk", "uSpkR", "uDrop", "uMound", "uMoundR", "uLean", "uColor"]) U[n] = gl.getUniformLocation(prog, n);
-    gl.uniform3fv(U.uColor, hexColorChannels(green).map(channel => channel / 255));
+    gl.uniform3fv(U.uColor, hexColorChannels(accent).map(channel => channel / 255));
     quad = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     const aLoc = gl.getAttribLocation(prog, "a");
@@ -846,9 +846,9 @@ export function VenomButton({
             }
             hx.closePath();
             const grad = hx.createRadialGradient(cx0 - R * 0.35, cy0 - R * 0.4, 0, cx0, cy0, R * 1.15);
-            grad.addColorStop(0, lightGreen);
-            grad.addColorStop(0.28, green);
-            grad.addColorStop(1, deepGreen);
+            grad.addColorStop(0, accentHighlight);
+            grad.addColorStop(0.28, accent);
+            grad.addColorStop(1, accentShade);
             hx.fillStyle = grad;
             hx.fill();
           }
@@ -872,7 +872,7 @@ export function VenomButton({
           // the last stretch of the strand runs over the glove, drawn as one smooth taper
           const from = NP - 4;
           hx.globalAlpha = on;
-          hx.strokeStyle = green;
+          hx.strokeStyle = accent;
           for (let i = from; i < NP - 1; i++) {
             const f = i / (NP - 1);
             hx.lineWidth = Math.max(0.6, st.width * (3.0 - 1.9 * f) * thin * 2) * (st.hair ? 0.45 : 1);

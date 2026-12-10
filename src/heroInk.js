@@ -12,7 +12,8 @@ export function createHeroInk(canvas, bounds, center) {
 
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const mobile = bounds.width <= 600;
-  const green = readThemeColor('primary', canvas);
+  const ink = readThemeColor('primary', canvas);
+  const letterColor = readThemeColor('text', canvas);
   const highlight = readThemeColor('primary-hover', canvas);
   const shade = readThemeColor('primary-active', canvas);
   const radius = Math.max(32, Math.min(83, bounds.width * .08));
@@ -40,7 +41,7 @@ export function createHeroInk(canvas, bounds, center) {
     const h = dropSize * 2 * stretch;
     paint.save();
     paint.translate(center.x, y);
-    paint.fillStyle = green;
+    paint.fillStyle = ink;
     paint.beginPath();
     paint.moveTo(0, -h);
     paint.bezierCurveTo(w * .28, -h * .62, w, -h * .49, w, -h * .31);
@@ -66,7 +67,7 @@ export function createHeroInk(canvas, bounds, center) {
     });
     const tint = paint.createLinearGradient(0, center.y - height - splash * 12, 0, center.y + height);
     tint.addColorStop(0, highlight);
-    tint.addColorStop(.42, green);
+    tint.addColorStop(.42, ink);
     tint.addColorStop(1, shade);
     paint.fillStyle = tint;
     paint.beginPath();
@@ -94,7 +95,7 @@ export function createHeroInk(canvas, bounds, center) {
         - 4 * splash.lift * t * (1 - t);
       const size = splash.size * (1 - t * .7);
       paint.globalAlpha = 1 - t ** 1.6;
-      paint.fillStyle = t < .33 ? highlight : green;
+      paint.fillStyle = t < .33 ? highlight : ink;
       paint.beginPath();
       paint.ellipse(x, y, size * (1.25 - t * .25), size * .67, splash.direction, 0, TAU);
       paint.fill();
@@ -141,7 +142,7 @@ export function createHeroInk(canvas, bounds, center) {
         puddle(1);
         paint.globalAlpha = 1;
       }
-      paint.fillStyle = green;
+      paint.fillStyle = letterColor;
       for (const pixel of pixels) {
         const t = easeOut(clamp((progress - pixel.delay) / (1 - pixel.delay)));
         const x = pixel.fromX + (pixel.toX - pixel.fromX) * t;

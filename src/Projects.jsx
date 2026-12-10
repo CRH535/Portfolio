@@ -100,7 +100,7 @@ export function Projects() {
       <div className="projects__list">
         {projects.map(project => <ProjectCardFrame key={project.id}>
           <MagicBento className="projects__bento" items={[project]} columns={1}
-            rowHeight={205} gap={12} radius={15} glowColor={readThemeColor('primary')}
+            rowHeight={205} gap={12} radius={15} glowColor={readThemeColor('effect')}
             spotlightRadius={280} particleCount={90} textAutoHide
             enableBorderGlow={false} enableSpotlight enableStars enableTilt={false}
             enableMagnetism={false} clickEffect={false} />

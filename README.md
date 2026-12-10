@@ -56,7 +56,7 @@ Adaptações locais: alinhamento à fonte/posição do HTML, degradê do título
 
 [Target Cursor oficial do React Bits](https://reactbits.dev/animations/target-cursor), revisão `5427a690fb5f489113f83cbfbde0f29e7f345e0c`, em `src/components/TargetCursor.jsx` e `TargetCursor.css`, com licença preservada em `TargetCursor.LICENSE.md`.
 
-Configuração do preset Tight aplicada em `src/SiteCursor.jsx`: giro 1,8 s, transição de hover 0,4 s, tamanho 24 px, cantos 7 px, espessura 4,5 px, padding 2 px e ponto 2 px. Blend mode Difference, Match Radius, rótulo, feedback de clique e ocultação do cursor padrão ligados; paralaxe desligada. Esmeralda fora dos alvos e branco suave sobre eles.
+Configuração do preset Tight aplicada em `src/SiteCursor.jsx`: giro 1,8 s, transição de hover 0,4 s, tamanho 24 px, cantos 7 px, espessura 4,5 px, padding 2 px e ponto 2 px. Blend mode Difference, Match Radius, rótulo, feedback de clique e ocultação do cursor padrão ligados; paralaxe desligada. Azul elétrico fora dos alvos e branco suave sobre eles.
 
 Um único cursor atende todas as seções, incluindo títulos, links e ferramentas, sem bloquear Tech Text, cards ou o modelo 3D. Dispositivos de toque e movimento reduzido usam o cursor padrão. A mudança de preferência em tempo real restaura os estilos e remove o cursor personalizado.
 

@@ -8,7 +8,7 @@ export default function CardParticles() {
     const canvas = ref.current;
     const context = canvas.getContext('2d');
     if (!context) return;
-    const color = readThemeColor('primary', canvas);
+    const color = readThemeColor('effect-highlight', canvas);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let width = 0;
     let height = 0;

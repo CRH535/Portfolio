@@ -9,7 +9,7 @@ import { readThemeColor } from './theme';
 const terminalText = {
   speed: 70,
   hoverRadius: 70,
-  scrambleColor: 'var(--color-primary)',
+  scrambleColor: 'var(--color-text-muted)',
   animateOn: 'view',
   loop: true,
   loopDelay: 2700,
@@ -57,7 +57,7 @@ export function About() {
         <h2 id="about-title" className="section-label cursor-target" data-cursor-label="Sobre"><span data-cursor-bounds>SOBRE</span></h2>
       </header>
       <MagicBento className="about__bento" items={aboutCards} columns={2}
-        rowHeight={205} gap={12} radius={20} glowColor={readThemeColor('primary')}
+        rowHeight={205} gap={12} radius={20} glowColor={readThemeColor('effect')}
         spotlightRadius={280} particleCount={120} textAutoHide
         enableBorderGlow enableSpotlight enableStars enableTilt
         enableMagnetism={false} clickEffect intro />

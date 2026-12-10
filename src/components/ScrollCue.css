@@ -7,7 +7,7 @@
   width: 140px;
   height: 140px;
   border-radius: 50%;
-  color: #73e5d5;
+  color: var(--color-text-muted);
   text-decoration: none;
   transition: color 0.4s ease;
 }
@@ -34,12 +34,12 @@
   box-shadow: 0 0 12px currentColor, inset 0 0 10px currentColor;
 }
 .scroll-cue svg {
-  color: var(--color-accent, #fbbf24);
+  color: var(--color-text);
   filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 12px currentColor);
 }
 @keyframes scroll-cue-flash {
-  0%, 100% { color: #73e5d5; }
-  50% { color: #ffffff; }
+  0%, 100% { color: var(--color-text-muted); }
+  50% { color: var(--color-text); }
 }
 .scroll-cue:active { color: var(--color-primary-active); }
 @media (max-width: 600px), (max-height: 700px) {

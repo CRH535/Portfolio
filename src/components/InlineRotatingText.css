@@ -6,7 +6,7 @@
   border: 1px solid var(--color-control-border);
   border-radius: 8px;
   background: var(--color-primary-tint);
-  color: var(--color-primary-hover);
+  color: var(--color-text);
   font-size: inherit;
   font-weight: 700;
   line-height: 1.5;

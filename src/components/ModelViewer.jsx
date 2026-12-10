@@ -508,7 +508,7 @@ const ModelViewer = ({
         <Exposure value={exposure} />
         <directionalLight position={[3, 5, 4]} intensity={0.6} />
         {environment === 'none' && <>
-          <hemisphereLight args={['#f1fff6', '#1c3025', 1.6]} />
+          <hemisphereLight args={['#FCFCFC', '#292929', 1.6]} />
           <directionalLight position={[-3, 2, 5]} intensity={1.8} />
         </>}
         <Lighting environment={environment} intensity={environmentIntensity} />

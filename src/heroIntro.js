@@ -1,6 +1,5 @@
 import gsap from 'gsap';
 import { createHeroInk } from './heroInk';
-import { readThemeColor } from './theme';
 
 const CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/{}';
 const clamp = value => Math.max(0, Math.min(1, value));
@@ -48,7 +47,6 @@ export function createHeroIntro(root, content, portrait, finish) {
   const phrase = `${content.taglineLead} ${content.taglineRole}`;
   const taglineStyle = typography(tagline, 700);
   const titleStyle = typography(wordmark);
-  const green = readThemeColor('primary', root);
   const nameSize = Math.min(77, visibleWidth * .092);
   const phase = value => { root.dataset.introPhase = value; };
   const setCopy = (text, secondary = '') => {
@@ -67,7 +65,6 @@ export function createHeroIntro(root, content, portrait, finish) {
     lineHeight: nameSize * 1.08,
     fontWeight: 800,
     letterSpacing: -nameSize * .025,
-    color: green,
   });
   setCopy(content.name);
   const formName = ink.prepareName(lead);

@@ -21,7 +21,7 @@ export function Hero() {
   const root = useRef(null);
   const textColor = readThemeColor('text');
   const mutedColor = readThemeColor('text-muted');
-  const accentColor = readThemeColor('primary');
+  const accentColor = readThemeColor('effect-highlight');
   const titleColors = [textColor, mutedColor, readThemeColor('title-shade')];
 
   useGSAP(() => {

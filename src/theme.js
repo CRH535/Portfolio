@@ -1,4 +1,4 @@
-// Canvas and WebGL need concrete colors instead of CSS var() references.
+// Keep tokens used by Canvas and WebGL as six-digit hex values in theme.css.
 export function readThemeColor(name, element = document.documentElement) {
   return getComputedStyle(element).getPropertyValue(`--color-${name}`).trim();
 }

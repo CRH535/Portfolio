@@ -22,8 +22,8 @@ export default function ContactFlames() {
     const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' });
     if (!gl) { canvas.dataset.state = 'unavailable'; return; }
     const s = contactFlameSettings;
-    const body = hexColorChannels(readThemeColor('primary', canvas));
-    const core = hexColorChannels(readThemeColor('primary-hover', canvas));
+    const body = hexColorChannels(readThemeColor('effect', canvas));
+    const core = hexColorChannels(readThemeColor('effect-highlight', canvas));
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const atlas = document.createElement('canvas');
     const paint = atlas.getContext('2d');

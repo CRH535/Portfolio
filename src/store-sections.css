@@ -10,7 +10,7 @@
 }
 .store-section__title em,
 .store-section--services .inline-rotate {
-  color: var(--color-primary);
+  color: var(--color-text);
   font-family: Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-weight: 400;
@@ -76,7 +76,7 @@
   gap: clamp(14px, 2vw, 24px);
   padding: clamp(18px, 2vw, 26px);
 }
-.store-section__step-number { font: 700 15px/1 ui-monospace, monospace; }
+.store-section__step-number { color: var(--color-text-muted); font: 700 15px/1 ui-monospace, monospace; }
 .store-section__steps h3 { margin-bottom: 6px; }
 .store-section__quote {
   display: inline-flex;

@@ -18,7 +18,7 @@
   height: 100%;
   z-index: -1;
   pointer-events: none;
-  opacity: .48;
+  opacity: .56;
   mask-image: linear-gradient(transparent, #000 25%);
 }
 .contact .contact__eyebrow { margin-bottom: 28px; }
@@ -33,7 +33,7 @@
 .contact em {
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400;
-  color: var(--color-primary);
+  color: var(--color-text);
 }
 .contact__body {
   display: grid;

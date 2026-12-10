@@ -49,7 +49,7 @@
   width: 76px;
   margin: -32px 0 0 -38px;
   opacity: 0;
-  color: #dce2de;
+  color: var(--color-text-muted);
 }
 .target-cursor__scroll-track {
   position: relative;
@@ -67,7 +67,7 @@
   width: 2px;
   border-radius: 2px;
   background: #fff;
-  box-shadow: 0 0 3px 1px #fff, 0 0 8px 2px rgb(255 255 255 / .8), 0 0 16px 5px rgb(220 226 222 / .45);
+  box-shadow: 0 0 3px 1px #fff, 0 0 8px 2px rgb(255 255 255 / .8), 0 0 16px 5px rgb(224 224 224 / .45);
 }
 .target-cursor__scroll-track::before {
   content: '';
