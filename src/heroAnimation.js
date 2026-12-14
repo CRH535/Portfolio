@@ -33,11 +33,29 @@ export function createHeroAnimation(root, content) {
   let timeline, portrait, unlockPage;
   let startFrame = 0;
   let introTimeout = 0;
+  let watchdogStartedAt = 0;
+  let watchdogRemaining = INTRO_TIMEOUT_MS;
   let disposed = false;
   let finished = false;
 
-  function releaseIntro() {
+  function pauseWatchdog() {
+    if (!introTimeout) return;
     clearTimeout(introTimeout);
+    introTimeout = 0;
+    watchdogRemaining -= performance.now() - watchdogStartedAt;
+  }
+
+  function startWatchdog() {
+    if (introTimeout) return;
+    watchdogStartedAt = performance.now();
+    introTimeout = window.setTimeout(() => {
+      pauseWatchdog();
+      if (!document.hidden) finish();
+    }, Math.max(0, watchdogRemaining));
+  }
+
+  function releaseIntro() {
+    pauseWatchdog();
     unlockPage?.();
     unlockPage = undefined;
   }
@@ -61,6 +79,36 @@ export function createHeroAnimation(root, content) {
     if (motion.matches) finish();
   }
 
+  function onVisibilityChange() {
+    if (disposed || finished) return;
+    if (document.hidden) {
+      cancelAnimationFrame(startFrame);
+      startFrame = 0;
+      timeline?.pause();
+      pauseWatchdog();
+    } else if (timeline) {
+      timeline.resume();
+      startWatchdog();
+    } else if (!startFrame) {
+      // Wait for React's development remount and measure the visible layout.
+      startFrame = requestAnimationFrame(startIntro);
+    }
+  }
+
+  function startIntro() {
+    startFrame = 0;
+    if (finished || disposed || document.hidden) return;
+    introHasRun = true;
+    try {
+      timeline = createHeroIntro(root, content, portrait, finish);
+      if (timeline) startWatchdog();
+      else finish();
+    } catch (error) {
+      console.warn('Intro unavailable; HTML content preserved.', error);
+      finish();
+    }
+  }
+
   try {
     portrait = createHeroPortrait(root.querySelector('.hero__portrait'), finish);
     if (!portrait || introHasRun || motion.matches || window.scrollY > 1
@@ -70,20 +118,8 @@ export function createHeroAnimation(root, content) {
       root.dataset.introState = 'playing';
       gsap.set(title, { opacity: 0 });
       unlockPage = lockPageForIntro(root);
-      introTimeout = window.setTimeout(finish, INTRO_TIMEOUT_MS);
-
-      // Wait one frame so React's development remount cannot start a second timeline.
-      startFrame = requestAnimationFrame(() => {
-        if (finished || disposed) return;
-        introHasRun = true;
-        try {
-          timeline = createHeroIntro(root, content, portrait, finish);
-          if (!timeline) finish();
-        } catch (error) {
-          console.warn('Intro unavailable; HTML content preserved.', error);
-          finish();
-        }
-      });
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      onVisibilityChange();
     }
   } catch (error) {
     console.warn('Intro unavailable; HTML content preserved.', error);
@@ -98,7 +134,7 @@ export function createHeroAnimation(root, content) {
     const rect = root.getBoundingClientRect();
     if (Math.abs(rect.width - previous.width) <= 1 && Math.abs(rect.height - previous.height) <= 1) return;
     previous = rect;
-    if (!finished) finish();
+    if (!finished && timeline) finish();
     portrait?.resize();
   });
   resizeObserver.observe(root);
@@ -113,6 +149,7 @@ export function createHeroAnimation(root, content) {
       copy.hidden = true;
       portrait?.dispose();
       resizeObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       motion.removeEventListener('change', onMotionChange);
     },
   };
