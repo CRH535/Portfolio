@@ -24,7 +24,7 @@ function lockPageForIntro(root) {
   };
 }
 
-export function createHeroAnimation(root, content) {
+export function createHeroAnimation(root, content, onComplete) {
   const title = root.querySelector('.hero__title');
   const tagline = root.querySelector('.hero__tagline');
   const ink = root.querySelector('.hero__ink');
@@ -37,6 +37,8 @@ export function createHeroAnimation(root, content) {
   let watchdogRemaining = INTRO_TIMEOUT_MS;
   let disposed = false;
   let finished = false;
+  let lastDropFrame = 0;
+  let paceDrop = false;
 
   function pauseWatchdog() {
     if (!introTimeout) return;
@@ -72,7 +74,9 @@ export function createHeroAnimation(root, content) {
     root.dataset.introState = 'complete';
     root.dataset.introPhase = 'complete';
     gsap.set([title, tagline], { clearProps: 'transform,opacity' });
+    portrait?.prepare();
     portrait?.draw(1);
+    onComplete();
   }
 
   function onMotionChange() {
@@ -84,14 +88,34 @@ export function createHeroAnimation(root, content) {
     if (document.hidden) {
       cancelAnimationFrame(startFrame);
       startFrame = 0;
+      lastDropFrame = 0;
       timeline?.pause();
       pauseWatchdog();
     } else if (timeline) {
-      timeline.resume();
+      resumeIntro();
       startWatchdog();
     } else if (!startFrame) {
       // Wait for React's development remount and measure the visible layout.
       startFrame = requestAnimationFrame(startIntro);
+    }
+  }
+
+  function drawDropFrame(now) {
+    startFrame = 0;
+    if (finished || disposed || document.hidden) return;
+    // Preserve intermediate positions when a long task delays the next frame.
+    const elapsed = lastDropFrame ? Math.min(now - lastDropFrame, 50) : 0;
+    lastDropFrame = now;
+    const impact = timeline.labels.impact;
+    timeline.time(Math.min(impact, timeline.time() + elapsed / 1000));
+    resumeIntro();
+  }
+
+  function resumeIntro() {
+    if (paceDrop && timeline.time() < timeline.labels.impact) {
+      if (!startFrame) startFrame = requestAnimationFrame(drawDropFrame);
+    } else {
+      timeline.play();
     }
   }
 
@@ -101,8 +125,13 @@ export function createHeroAnimation(root, content) {
     introHasRun = true;
     try {
       timeline = createHeroIntro(root, content, portrait, finish);
-      if (timeline) startWatchdog();
-      else finish();
+      if (!timeline) {
+        finish();
+        return;
+      }
+      paceDrop = root.clientWidth <= 600;
+      resumeIntro();
+      startWatchdog();
     } catch (error) {
       console.warn('Intro unavailable; HTML content preserved.', error);
       finish();

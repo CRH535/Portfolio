@@ -35,6 +35,13 @@ export default function SiteHeader() {
     };
   }, [menuOpen]);
   useEffect(() => {
+    const initialSection = navSections.find(({ id }) => id !== 'home' && location.hash === `#${id}`);
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (initialSection && navigation?.type === 'navigate') {
+      // On a cold load the section may mount after the browser resolved the hash.
+      document.getElementById(initialSection.id)?.scrollIntoView({ behavior: 'instant' });
+    }
+
     let frame = 0;
     const update = () => {
       frame = 0;

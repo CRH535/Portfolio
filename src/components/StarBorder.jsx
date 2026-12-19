@@ -3,6 +3,7 @@
 // Local: live reduced-motion handling and document visibility pause.
 
 import { useEffect, useRef } from 'react';
+import { startWhenVisible } from '../startWhenVisible';
 
 import './StarBorder.css';
 
@@ -175,7 +176,7 @@ const StarBorder = ({
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
 
-  useEffect(() => {
+  useEffect(() => startWhenVisible(rootRef.current, () => {
     const root = rootRef.current;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
@@ -571,7 +572,7 @@ const StarBorder = ({
       motionQuery.removeEventListener('change', onMotion);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, []);
+  }, '120px'), []);
 
   useEffect(() => {
     wakeRef.current?.();

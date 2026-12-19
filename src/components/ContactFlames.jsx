@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { hexColorChannels, readThemeColor } from '../theme';
+import { startWhenVisible } from '../startWhenVisible';
 
 // Original heat simulation + WebGL glyph rendering inspired by the supplied video.
 // Tuned from the reference for the contact section's taller layout and palette.
@@ -16,7 +17,7 @@ const random = (min, max) => min + Math.random() * (max - min);
 
 export default function ContactFlames() {
   const canvasRef = useRef(null);
-  useEffect(() => {
+  useEffect(() => startWhenVisible(canvasRef.current, () => {
     const canvas = canvasRef.current;
     const root = canvas.closest('.contact__stage') || canvas.closest('#contact');
     const gl = canvas.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' });
@@ -259,9 +260,10 @@ export default function ContactFlames() {
       gl.drawArrays(gl.TRIANGLES,0,6);
     }
 
+    const compact = matchMedia('(max-width: 700px), (pointer: coarse)');
     function tick(now) {
       raf = 0;
-      const interval = 1000 / 60;
+      const interval = 1000 / (compact.matches ? 30 : 60);
       const elapsed = now - lastRender;
       if (lastRender && elapsed < interval) {
         raf = requestAnimationFrame(tick);
@@ -309,6 +311,6 @@ export default function ContactFlames() {
       gl.deleteTexture(heatTexture); gl.deleteTexture(atlasTexture); gl.deleteBuffer(buffer);
       gl.deleteProgram(program); gl.deleteShader(vertex); gl.deleteShader(fragment);
     };
-  }, []);
+  }, '120px'), []);
   return <canvas ref={canvasRef} className="contact__flames" aria-hidden="true" />;
 }

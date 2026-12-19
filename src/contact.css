@@ -59,6 +59,12 @@
   padding-inline: var(--message-padding-inline);
 }
 .contact__whatsapp .venom-button__link { max-width: 100%; }
+.contact__whatsapp--static { height: 144px; }
+.contact__whatsapp--static .venom-button__link {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.contact__whatsapp--static .venom-button__link:active { transform: scale(.98); }
 .contact__channels { display: grid; grid-auto-rows: 1fr; gap: 12px; }
 .contact__channel {
   position: relative;

@@ -5,6 +5,7 @@
 // See MetaBalls.LICENSE.md.
 
 import { useEffect, useRef } from 'react';
+import { startWhenVisible } from '../startWhenVisible';
 
 import './MetaBalls.css';
 
@@ -211,7 +212,7 @@ const MetaBalls = ({
   const introRef = useRef(intro);
   const engineRef = useRef(null);
 
-  useEffect(() => {
+  useEffect(() => startWhenVisible(containerRef.current, () => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -625,7 +626,7 @@ const MetaBalls = ({
       gl.deleteProgram(program);
       engineRef.current = null;
     };
-  }, []);
+  }, '120px'), []);
 
   useEffect(() => {
     engineRef.current?.refresh();

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './contact.css';
+import './components/VenomButton.css';
 import ContactFlames from './components/ContactFlames';
 import ElectricBorder from './components/ElectricBorder';
-import { VenomButton } from './components/VenomButton';
 import { useTouchOnly } from './useTouchOnly';
 import CardParticles from './components/CardParticles';
 import { readThemeColor } from './theme';
@@ -10,6 +10,48 @@ import { quoteLabel, quoteUrl, sections } from './siteContent';
 
 const githubUrl = 'https://github.com/CRH535';
 const email = 'chrisheverton@gmail.com';
+
+function QuoteButton({ interactive, children }) {
+  const stage = useRef(null);
+  const [Venom, setVenom] = useState(null);
+  const [focused, setFocused] = useState(false);
+  const ariaLabel = `${quoteLabel} (abre em nova aba)`;
+
+  useEffect(() => {
+    if (!interactive || Venom || focused) return;
+    let cancelled = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      import('./components/VenomButton').then(({ VenomButton }) => {
+        if (!cancelled) setVenom(() => VenomButton);
+      }).catch(() => {
+        // The regular link remains available if the visual effect fails to load.
+      });
+    }, { rootMargin: '180px' });
+    observer.observe(stage.current);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [interactive, Venom, focused]);
+
+  if (interactive && Venom && !focused) {
+    return <Venom className="contact__whatsapp" href={quoteUrl} ariaLabel={ariaLabel}
+      cursor="native" height={144} sense={200} reach={135} release={175} strands={5}
+      label={children} />;
+  }
+
+  return (
+    <div ref={stage} className="contact__whatsapp venom-button contact__whatsapp--static">
+      <a className="venom-button__link" data-fallback="true" href={quoteUrl}
+        target="_blank" rel="noopener noreferrer" aria-label={ariaLabel}
+        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+        {children}
+      </a>
+    </div>
+  );
+}
 
 export function Contact() {
   const touchOnly = useTouchOnly();
@@ -43,13 +85,10 @@ export function Contact() {
               active={electricActive} interactive={false} intro>
               <CardParticles />
               <p>Na primeira conversa, me conte como você acompanha pedidos, organiza tarefas ou reúne as informações do dia a dia.</p>
-              <VenomButton className="contact__whatsapp" href={quoteUrl}
-                ariaLabel={`${quoteLabel} (abre em nova aba)`}
-                cursor="native" height={144} sense={200} reach={135} release={175} strands={5}
-                label={<>
+              <QuoteButton interactive={!touchOnly && motionAllowed}>
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11.9 11.9 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6A12 12 0 0 0 24 12c0-3.2-1.2-6.2-3.5-8.5ZM12 22a10 10 0 0 1-5.1-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A10 10 0 1 1 12 22Zm5.5-7.5c-.3-.1-1.8-.9-2.1-1s-.5-.1-.7.2-.8 1-1 1.1-.3.2-.6 0a8.2 8.2 0 0 1-2.5-1.5 9.3 9.3 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.5s1.1 2.9 1.3 3.1c.1.2 2.1 3.3 5.1 4.6.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2.1-1.4s.3-1.3.2-1.4-.3-.2-.6-.4Z" /></svg>
                 <span>{quoteLabel}</span>
-                </>} />
+              </QuoteButton>
             </ElectricBorder>
           </div>
           <div className="contact__channels" aria-label="Canais de contato">

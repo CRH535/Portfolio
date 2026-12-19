@@ -1,15 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { readThemeColor } from '../theme';
+import { startWhenVisible } from '../startWhenVisible';
 
 export default function CardParticles() {
   const ref = useRef(null);
 
-  useEffect(() => {
+  useEffect(() => startWhenVisible(ref.current, () => {
     const canvas = ref.current;
     const context = canvas.getContext('2d');
     if (!context) return;
     const color = readThemeColor('effect-highlight', canvas);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const compact = matchMedia('(max-width: 700px), (pointer: coarse)');
     let width = 0;
     let height = 0;
     let particles = [];
@@ -34,7 +36,7 @@ export default function CardParticles() {
     }
 
     function tick(now) {
-      paint(now);
+      if (!compact.matches || now - last >= 30) paint(now);
       frame = requestAnimationFrame(tick);
     }
 
@@ -50,7 +52,7 @@ export default function CardParticles() {
     function resize() {
       ({ width, height } = canvas.getBoundingClientRect());
       if (!width || !height) return;
-      const ratio = Math.min(devicePixelRatio || 1, 1.5);
+      const ratio = Math.min(devicePixelRatio || 1, compact.matches ? 1 : 1.5);
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -83,7 +85,7 @@ export default function CardParticles() {
       motion.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, []);
+  }), []);
 
   return <canvas ref={ref} className="contact__particles" aria-hidden="true" />;
 }

@@ -71,7 +71,7 @@ export function createHeroIntro(root, content, portrait, finish) {
   if (!formName) return null;
   canvas.hidden = false;
 
-  const timeline = gsap.timeline({ onComplete: finish });
+  const timeline = gsap.timeline({ paused: true, onComplete: finish });
   const animate = (duration, draw, position) => {
     const progress = { value: 0 };
     timeline.to(progress, {
@@ -94,6 +94,7 @@ export function createHeroIntro(root, content, portrait, finish) {
   phase('drop');
   ink.drop(0);
   animate(.55, ink.drop);
+  timeline.addLabel('impact');
   timeline.call(() => {
     phase('impact');
     ink.impact(0);
@@ -106,6 +107,7 @@ export function createHeroIntro(root, content, portrait, finish) {
     canvas.hidden = true;
     ink.clear();
     gsap.set(copy, { opacity: 1 });
+    portrait.prepare();
   });
 
   timeline.call(() => phase('decode-tagline'), [], '+=.21');

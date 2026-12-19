@@ -1,6 +1,7 @@
 ﻿'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { startWhenVisible } from '../startWhenVisible';
 import './ElectricBorder.css';
 
 const ARCS = 4;
@@ -553,7 +554,7 @@ const ElectricBorder = ({
     wakeRef.current?.();
   });
 
-  useEffect(() => {
+  useEffect(() => startWhenVisible(containerRef.current, () => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -884,7 +885,7 @@ const ElectricBorder = ({
         gl.deleteProgram(program.program);
       }
     };
-  }, [generation]);
+  }, '120px'), [generation]);
 
   return (
     <div

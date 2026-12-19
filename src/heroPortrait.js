@@ -58,9 +58,10 @@ export function createHeroPortrait(canvas, onError) {
   let pointer = null;
   let frame = 0;
   let previousTime = 0;
-  let visible = true;
+  let visible = false;
   let disposed = false;
   let scrollProgress = 0;
+  let prepared = false;
 
   function drawScroll() {
     context.clearRect(0, 0, width, height);
@@ -156,6 +157,7 @@ export function createHeroPortrait(canvas, onError) {
   }
 
   function onScroll() {
+    if (!visible) return;
     scrollProgress = motion.matches ? 0 : Math.max(0, Math.min(1, -(root?.getBoundingClientRect().top ?? 0) / Math.max(1, height * 0.65)));
     particles.forEach(particle => { particle.offsetX = 0; particle.offsetY = 0; });
     reset();
@@ -163,7 +165,9 @@ export function createHeroPortrait(canvas, onError) {
 
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    reset();
+    if (visible && prepared && image.naturalWidth && !particles.length) resize();
+    else if (visible) onScroll();
+    else reset();
   });
   observer.observe(canvas);
   root?.addEventListener('pointermove', move, { passive: true });
@@ -199,11 +203,12 @@ export function createHeroPortrait(canvas, onError) {
   }
 
   function resize() {
-    if (!image.naturalWidth) return;
+    if (!prepared || !image.naturalWidth || (!visible && !particles.length)) return;
     ({ width, height } = canvas.getBoundingClientRect());
     if (!width || !height) return;
 
-    const dpr = window.devicePixelRatio || 1;
+    const mobile = width <= 600;
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : Infinity);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -211,7 +216,6 @@ export function createHeroPortrait(canvas, onError) {
     const cropWidth = image.naturalWidth * 0.66;
     const cropHeight = image.naturalHeight * 0.966;
     const aspect = cropWidth / cropHeight;
-    const mobile = width <= 600;
     const mobileBottom = height - Math.max(108, height * 0.17);
     const portraitHeight = mobile
       ? Math.min(mobileBottom - Math.max(76, height * 0.13), width * 1.08 / aspect)
@@ -220,7 +224,8 @@ export function createHeroPortrait(canvas, onError) {
     const left = (width - portraitWidth) / 2;
     const top = mobile ? mobileBottom - portraitHeight + 125 : Math.max(height * 0.14, height * 0.92 - portraitHeight);
     // Keep the grid and its gaps on physical pixels to avoid periodic dark seams.
-    const pitch = Math.max(2, Math.round((mobile ? 2.5 : Math.max(3.3, portraitHeight / 215)) * 0.8 * dpr)) / dpr;
+    const spacing = mobile ? 2.75 : Math.max(3.3, portraitHeight / 215) * 0.8;
+    const pitch = Math.max(2, Math.round(spacing * dpr)) / dpr;
     const columns = Math.ceil(portraitWidth / pitch);
     const rows = Math.ceil(portraitHeight / pitch);
     sampler.width = columns;
@@ -275,6 +280,11 @@ export function createHeroPortrait(canvas, onError) {
     get ready() { return particles.length > 0; },
     draw,
     resize,
+    prepare() {
+      if (prepared) return;
+      prepared = true;
+      resize();
+    },
     dispose() {
       disposed = true;
       image.onload = null;
