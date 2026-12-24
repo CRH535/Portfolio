@@ -5,31 +5,31 @@ const skills = [
   {
     id: 'web',
     title: 'Desenvolvimento web e interfaces',
-    description: 'Desenvolvo interfaces responsivas com componentes reutilizáveis, navegação entre páginas, formulários e dashboards conectados a APIs. Também trabalho com temas claro e escuro, animações e elementos 3D para criar experiências interativas.',
+    description: 'Interfaces responsivas com componentes reutilizáveis, navegação entre páginas, formulários e dashboards conectados a APIs. Suporte a temas claro e escuro, animações e elementos 3D para experiências interativas.',
     technologies: 'React · JavaScript · HTML5 · CSS3 · React Router · Vite · GSAP · Motion · Canvas 2D · Three.js · React Three Fiber',
   },
   {
     id: 'backend',
     title: 'Backend e APIs',
-    description: 'Construo APIs e aplicações MVC com regras de negócio, validação de dados e integração com serviços externos. Nos meus projetos, trabalho com autenticação, sessões, permissões de acesso e envio de e-mails de verificação.',
+    description: 'APIs e aplicações MVC com regras de negócio, validação de dados e integração com serviços externos. Implementação de autenticação, sessões, permissões de acesso e envio de e-mails de verificação.',
     technologies: 'Node.js · Express · C# · ASP.NET Core · MVC · APIs REST · JWT · Supabase Auth · Resend',
   },
   {
     id: 'database',
     title: 'Bancos de dados',
-    description: 'Organizo dados e relacionamentos para sistemas de gestão, com consultas SQL, migrações e regras de integridade. Trabalho com PostgreSQL no Supabase, integração com o backend e políticas de acesso aos dados por usuário.',
+    description: 'Dados e relacionamentos organizados para sistemas de gestão, com consultas SQL, migrações e regras de integridade. Integração com PostgreSQL no Supabase, backend e políticas de acesso aos dados por usuário.',
     technologies: 'PostgreSQL · SQL · Supabase · Entity Framework Core · Npgsql · Migrações · RLS',
   },
   {
     id: 'quality',
     title: 'Testes e publicação',
-    description: 'Valido regras de negócio e fluxos de uso com testes automatizados, incluindo cenários de interface no navegador. Uso Git e GitHub para versionamento e configuro verificações de código, builds e publicação com GitHub Actions, Vercel e GitHub Pages.',
+    description: 'Validação de regras de negócio e fluxos de uso com testes automatizados, incluindo cenários de interface no navegador. Versionamento com Git e GitHub, além de verificações de código, builds e publicação com GitHub Actions, Vercel e GitHub Pages.',
     technologies: 'Node.js Test Runner · Playwright · ESLint · Git · GitHub · GitHub Actions · Vercel · GitHub Pages',
   },
   {
     id: 'ai',
     title: 'Estudos em inteligência artificial',
-    description: 'Direciono parte dos meus estudos à inteligência artificial e ao uso de Python, buscando entender como aplicar esses conhecimentos ao desenvolvimento de software e a problemas do campo. É uma área que sigo aprofundando na minha formação.',
+    description: 'Estudos em inteligência artificial e Python voltados à aplicação no desenvolvimento de software e na resolução de problemas do campo. Área em aprofundamento contínuo.',
     technologies: 'Python · Inteligência artificial',
   },
 ];

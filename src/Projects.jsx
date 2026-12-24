@@ -71,7 +71,7 @@ const projects = [{
     <div className="project-card__description">
       <p className="project-card__eyebrow">Projeto em destaque</p>
       <h3 id="bovitrack-title" className="cursor-target" data-cursor-label="BoviTrack"><span data-cursor-bounds>BoviTrack <span>· Gestão pecuária</span></span></h3>
-      <p>Criei o BoviTrack para reunir o controle do rebanho em um só lugar. Quem usa o sistema pode cadastrar animais e propriedades, organizar lotes e acompanhar pesagens, vacinas e resultados financeiros.</p>
+      <p>BoviTrack é uma plataforma full stack para centralizar a gestão pecuária em um único ambiente. O sistema permite cadastrar animais e propriedades, organizar lotes e acompanhar pesagens, vacinas e resultados financeiros.</p>
       <ProjectActions name="BoviTrack" githubUrl="https://github.com/CRH535/BoviTrack__Sistema-full-stack-para-gestao-pecuaria" siteUrl="https://bovitrack-xi.vercel.app/" />
     </div>
     <ProjectLogo url={`${asset}models/bovitrack-logo.glb`} poster={`${asset}projects/bovitrack-logo.webp`} name="BoviTrack" />
@@ -85,7 +85,7 @@ const projects = [{
     <div className="project-card__description">
       <p className="project-card__eyebrow">Projeto em equipe</p>
       <h3 id="lg-vagas-title" className="cursor-target" data-cursor-label="LG Vagas"><span data-cursor-bounds>LG Vagas <span>· Empregos e serviços</span></span></h3>
-      <p>Participei do desenvolvimento de uma plataforma que conecta candidatos, empresas e prestadores de serviços. O projeto reúne publicação de vagas, candidaturas, currículos e anúncios de serviços.</p>
+      <p>Plataforma desenvolvida para conectar candidatos, empresas e prestadores de serviços em um único ambiente. A solução reúne publicação de vagas, candidaturas, currículos e anúncios de serviços.</p>
       <p className="project-card__status">Em desenvolvimento</p>
       <p className="project-card__tech">Tecnologias <InlineRotatingText texts={['C#', 'ASP.NET Core', 'JavaScript', 'PostgreSQL', 'Supabase']} accessibleText="C#, ASP.NET Core, JavaScript, PostgreSQL e Supabase" label="Tecnologias do LG Vagas" /></p>
       <ProjectActions name="LG Vagas" githubUrl="https://github.com/CRH535/LG_Vagas" />

@@ -11,9 +11,9 @@ const getAboutCards = () => [
     id: 'story',
     content: <article className="about__story" aria-labelledby="about-story-title">
       <div>
-        <h3 id="about-story-title" className="cursor-target" data-cursor-label="Sobre mim"><span data-cursor-bounds>Sobre mim</span></h3>
-        <p>Sou formado em <InlineRotatingText texts={['Agropecuária', 'Tecnologia da Informação']} accessibleText="Agropecuária e Tecnologia da Informação" label="Formação" />, com estudos voltados à inteligência artificial e ao desenvolvimento web.</p>
-        <p>Meu principal projeto é o BoviTrack, um sistema de gestão pecuária que criei para facilitar o manejo animal. Comecei o projeto quando ainda estava ganhando experiência em desenvolvimento web. Hoje, o BoviTrack já permite organizar lotes e acompanhar pesagens e vacinas, e sigo aprimorando o sistema.</p>
+        <h3 id="about-story-title" className="cursor-target" data-cursor-label="Perfil"><span data-cursor-bounds>Perfil</span></h3>
+        <p>Formado em <InlineRotatingText texts={['Agropecuária', 'Tecnologia da Informação']} accessibleText="Agropecuária e Tecnologia da Informação" label="Formação" />, com estudos voltados à inteligência artificial e ao desenvolvimento web.</p>
+        <p>Principal projeto: BoviTrack, sistema de gestão pecuária desenvolvido para facilitar o manejo animal. O projeto começou com uma interface web em evolução contínua e atualmente permite organizar lotes e acompanhar pesagens e vacinas.</p>
       </div>
       <div className="about__metaballs" aria-hidden="true">
         <MetaBalls
